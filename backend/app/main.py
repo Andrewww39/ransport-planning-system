@@ -9,6 +9,8 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.database import engine, get_db
+from app.modules.auth.admin_router import router as admin_router
+from app.modules.auth.router import router as auth_router
 
 
 async def check_db(attempts: int = 5, delay: float = 1.0) -> None:
@@ -29,7 +31,12 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="Система планування перевезень", lifespan=lifespan)
+app = FastAPI(
+    title="Система планування перевезень",
+    docs_url="/api/docs",
+    openapi_url="/api/openapi.json",
+    lifespan=lifespan,
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -38,6 +45,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(auth_router)
+app.include_router(admin_router)
 
 
 @app.get("/api/health")
