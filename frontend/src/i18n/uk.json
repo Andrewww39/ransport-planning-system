@@ -1,0 +1,12 @@
+{
+  "appTitle": "Система планування перевезень",
+  "appSubtitle": "Стан інфраструктури та підключення до сервера",
+  "serverLabel": "API сервер",
+  "databaseLabel": "База даних PostgreSQL",
+  "statusChecking": "Перевірка з'єднання...",
+  "statusOnline": "Підключено",
+  "statusOffline": "Немає з'єднання",
+  "dbConnected": "Підключено",
+  "dbDisconnected": "Відключено",
+  "refresh": "Оновити статус"
+}
