@@ -11,6 +11,8 @@ from app.core.config import settings
 from app.core.database import engine, get_db
 from app.modules.auth.admin_router import router as admin_router
 from app.modules.auth.router import router as auth_router
+from app.modules.orders.router import router as orders_router
+from app.modules.orders.vehicles_router import router as vehicles_router
 
 
 async def check_db(attempts: int = 5, delay: float = 1.0) -> None:
@@ -48,6 +50,8 @@ app.add_middleware(
 
 app.include_router(auth_router)
 app.include_router(admin_router)
+app.include_router(orders_router)
+app.include_router(vehicles_router)
 
 
 @app.get("/api/health")
