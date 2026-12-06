@@ -1,0 +1,157 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import api, { getToken } from '../api/client';
+import { useAuth } from './AuthContext';
+
+const NotificationContext = createContext(null);
+
+export function NotificationProvider({ children }) {
+  const { user } = useAuth();
+  const [notifications, setNotifications] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const wsRef = useRef(null);
+  const pingTimerRef = useRef(null);
+  const retryTimerRef = useRef(null);
+  const retryDelayRef = useRef(3000);
+  const closedIntentionallyRef = useRef(false);
+
+  const loadNotifications = useCallback(async () => {
+    if (!getToken()) {
+      setNotifications([]);
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await api.get('/notifications/');
+      setNotifications(Array.isArray(res.data) ? res.data : []);
+    } catch {
+      // keep existing notifications on transient load errors
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!user) {
+      closedIntentionallyRef.current = true;
+      clearInterval(pingTimerRef.current);
+      clearTimeout(retryTimerRef.current);
+      if (wsRef.current) {
+        wsRef.current.close();
+        wsRef.current = null;
+      }
+      setNotifications([]);
+      return undefined;
+    }
+
+    closedIntentionallyRef.current = false;
+    retryDelayRef.current = 3000;
+    loadNotifications();
+
+    const connectWs = () => {
+      const token = getToken();
+      if (!token || closedIntentionallyRef.current) {
+        return;
+      }
+      const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const url = `${proto}//${window.location.host}/ws/notifications?token=${encodeURIComponent(token)}`;
+      const ws = new WebSocket(url);
+      wsRef.current = ws;
+
+      ws.onopen = () => {
+        retryDelayRef.current = 3000;
+        clearInterval(pingTimerRef.current);
+        pingTimerRef.current = setInterval(() => {
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.send('ping');
+          }
+        }, 30000);
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          if (data?.type === 'pong' || !data?.id) {
+            return;
+          }
+          setNotifications((prev) => {
+            if (prev.some((n) => n.id === data.id)) {
+              return prev;
+            }
+            return [data, ...prev];
+          });
+        } catch {
+          // ignore malformed frames
+        }
+      };
+
+      ws.onclose = (event) => {
+        clearInterval(pingTimerRef.current);
+        wsRef.current = null;
+        if (closedIntentionallyRef.current || event.code === 1008) {
+          return;
+        }
+        const delay = retryDelayRef.current;
+        retryDelayRef.current = Math.min(delay * 2, 12000);
+        retryTimerRef.current = setTimeout(connectWs, delay);
+      };
+    };
+
+    connectWs();
+
+    return () => {
+      closedIntentionallyRef.current = true;
+      clearInterval(pingTimerRef.current);
+      clearTimeout(retryTimerRef.current);
+      if (wsRef.current) {
+        wsRef.current.close();
+        wsRef.current = null;
+      }
+    };
+  }, [user, loadNotifications]);
+
+  const markAsRead = useCallback(async (id) => {
+    try {
+      const res = await api.patch(`/notifications/${id}/read`);
+      setNotifications((prev) => prev.map((n) => (n.id === id ? res.data : n)));
+    } catch {
+      // ignore transient error
+    }
+  }, []);
+
+  const markAllRead = useCallback(async () => {
+    try {
+      await api.post('/notifications/read-all');
+      setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+    } catch {
+      // ignore transient error
+    }
+  }, []);
+
+  const unreadCount = useMemo(
+    () => notifications.filter((n) => !n.is_read).length,
+    [notifications]
+  );
+
+  return (
+    <NotificationContext.Provider
+      value={{
+        notifications,
+        unreadCount,
+        loading,
+        loadNotifications,
+        markAsRead,
+        markAllRead,
+      }}
+    >
+      {children}
+    </NotificationContext.Provider>
+  );
+}
+
+export function useNotifications() {
+  const ctx = useContext(NotificationContext);
+  if (!ctx) {
+    throw new Error('useNotifications must be used inside NotificationProvider');
+  }
+  return ctx;
+}
