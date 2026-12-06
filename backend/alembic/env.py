@@ -7,6 +7,7 @@ from app.core.config import settings
 from app.core.database import Base
 from app.modules.analytics import models as analytics_models  # noqa: F401
 from app.modules.auth import models as auth_models  # noqa: F401
+from app.modules.communications import models as communications_models  # noqa: F401
 from app.modules.orders import models as orders_models  # noqa: F401
 from app.modules.routing import models as routing_models  # noqa: F401
 
@@ -55,6 +56,7 @@ def run_migrations_online() -> None:
             text("SELECT tablename FROM pg_tables WHERE schemaname IN ('tiger', 'topology')")
         )
         ignored_tables.update(row[0] for row in rows)
+        connection.commit()
 
         context.configure(
             connection=connection,

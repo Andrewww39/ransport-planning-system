@@ -1,16 +1,19 @@
 from datetime import date
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Body, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.modules.analytics.schemas import (
+    ArchiveRequest,
+    ArchiveResponse,
     DashboardKPI,
     RouteProfitabilityItem,
     SystemSettingsOut,
     SystemSettingsUpdate,
 )
 from app.modules.analytics.service import (
+    archive_completed_routes,
     get_dashboard_kpi,
     get_profitability_report,
     get_system_settings,
@@ -49,3 +52,25 @@ def profitability_report(
     db: Session = Depends(get_db),
 ):
     return get_profitability_report(db, planned_date=planned_date, status_filter=status_filter)
+
+
+@router.post("/archive", response_model=ArchiveResponse)
+def archive_routes(
+    older_than_days: int | None = Query(default=None, ge=0),
+    data: ArchiveRequest | None = Body(default=None),
+    db: Session = Depends(get_db),
+):
+    days = (
+        older_than_days
+        if older_than_days is not None
+        else (data.older_than_days if data is not None else 90)
+    )
+    return archive_completed_routes(db, days)
+
+
+@router.get("/archive", response_model=list[RouteProfitabilityItem])
+def list_archived_routes(
+    planned_date: date | None = None,
+    db: Session = Depends(get_db),
+):
+    return get_profitability_report(db, planned_date=planned_date, status_filter=RouteStatus.ARCHIVED)

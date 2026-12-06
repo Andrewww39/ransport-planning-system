@@ -12,6 +12,9 @@ from app.core.database import engine, get_db
 from app.modules.analytics.router import router as analytics_router
 from app.modules.auth.admin_router import router as admin_router
 from app.modules.auth.router import router as auth_router
+from app.modules.communications.driver_router import router as driver_router
+from app.modules.communications.router import router as notifications_router
+from app.modules.communications.router import ws_router
 from app.modules.orders.router import router as orders_router
 from app.modules.orders.vehicles_router import router as vehicles_router
 from app.modules.routing.router import router as routing_router
@@ -56,6 +59,9 @@ app.include_router(orders_router)
 app.include_router(vehicles_router)
 app.include_router(analytics_router)
 app.include_router(routing_router)
+app.include_router(notifications_router)
+app.include_router(ws_router)
+app.include_router(driver_router)
 
 
 @app.get("/api/health")

@@ -9,6 +9,7 @@ from app.core.maps import get_route_geometry
 from app.modules.analytics.models import SystemSettings
 from app.modules.analytics.service import calc_route_financials, get_system_settings
 from app.modules.auth.models import User, UserRole
+from app.modules.communications.service import create_and_push_notification
 from app.modules.orders.models import (
     CargoCompatibility,
     Order,
@@ -19,6 +20,7 @@ from app.modules.orders.models import (
 from app.modules.orders.service import check_orders_compatibility
 from app.modules.routing.models import Route, RouteStatus, RouteStop, StopStatus
 from app.modules.routing.schemas import (
+    AssignExternalRequest,
     PlanRequest,
     PlanResponse,
     RouteApproveRequest,
@@ -29,6 +31,7 @@ from app.modules.routing.schemas import (
 from app.modules.routing.solver import (
     MAX_STOPS_PER_ROUTE,
     evaluate_route_geometry,
+    order_stops_sequence,
     solve_transport_problem,
 )
 
@@ -494,7 +497,7 @@ def update_route_vehicle(db: Session, route_id: int, vehicle_id: int) -> RouteDe
     return _build_route_detail(route, vehicle, route.stops, settings)
 
 
-def approve_route(db: Session, route_id: int, data: RouteApproveRequest) -> RouteDetailOut:
+async def approve_route(db: Session, route_id: int, data: RouteApproveRequest) -> RouteDetailOut:
     route = _load_route(db, route_id)
     if route.status != RouteStatus.DRAFT:
         raise HTTPException(
@@ -547,8 +550,30 @@ def approve_route(db: Session, route_id: int, data: RouteApproveRequest) -> Rout
     route.driver_id = driver_id
     vehicle.status = VehicleStatus.IN_TRANSIT
 
-    db.commit()
-    db.refresh(route)
+    try:
+        db.commit()
+        db.refresh(route)
+    except SQLAlchemyError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to approve route: {exc.__class__.__name__}",
+        )
+
+    if route.driver_id is not None:
+        await create_and_push_notification(
+            db=db,
+            user_id=route.driver_id,
+            notif_type="route_assigned",
+            title=f"Призначено рейс #{route.id}",
+            message=f"Вам призначено рейс #{route.id} на {route.planned_date.isoformat()} ({len(route.stops)} зуп.)",
+            payload={
+                "route_id": route.id,
+                "planned_date": route.planned_date.isoformat(),
+                "stops_count": len(route.stops),
+            },
+        )
+
     return _build_route_detail(route, vehicle, route.stops, settings)
 
 
@@ -578,3 +603,160 @@ def move_unallocated_to_wait(db: Session, order_id: int) -> Order:
     db.commit()
     db.refresh(order)
     return order
+
+
+def assign_external_vehicle(db: Session, data: AssignExternalRequest) -> RouteDetailOut:
+    orders = list(
+        db.scalars(select(Order).where(Order.id.in_(data.order_ids)).order_by(Order.id.asc())).all()
+    )
+    if len(orders) != len(data.order_ids):
+        found = {o.id for o in orders}
+        missing = [oid for oid in data.order_ids if oid not in found]
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Orders not found: {missing}",
+        )
+
+    unallocated_statuses = {OrderStatus.UNALLOCATED, OrderStatus.WAITING_POOL}
+    invalid_status = [o.id for o in orders if o.status not in unallocated_statuses]
+    if invalid_status:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Orders must be unallocated or waiting_pool: {invalid_status}",
+        )
+
+    missing_coords = [o.id for o in orders if o.latitude is None or o.longitude is None]
+    if missing_coords:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Orders missing coordinates: {missing_coords}",
+        )
+
+    compatible, conflicts = check_orders_compatibility(db, orders)
+    if not compatible:
+        pairs = ", ".join(f"{a} + {b}" for a, b in conflicts)
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Incompatible cargo categories: {pairs}",
+        )
+
+    if data.driver_id is not None:
+        driver = db.get(User, data.driver_id)
+        if driver is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Driver not found")
+        if driver.role != UserRole.DRIVER or not driver.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Assigned user must be an active driver",
+            )
+
+    new_vehicle = False
+    if data.vehicle_id is not None:
+        vehicle = db.get(Vehicle, data.vehicle_id)
+        if vehicle is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vehicle not found")
+        if not vehicle.is_external:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Selected vehicle must be external",
+            )
+        if vehicle.status != VehicleStatus.AVAILABLE:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Selected vehicle is not available",
+            )
+        effective_driver_id = data.driver_id if data.driver_id is not None else vehicle.driver_id
+    else:
+        v_data = data.vehicle
+        existing = db.scalar(
+            select(Vehicle.id).where(func.lower(Vehicle.plate_number) == v_data.plate_number.lower())
+        )
+        if existing is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Vehicle with this plate number already exists",
+            )
+        vehicle = Vehicle(
+            plate_number=v_data.plate_number,
+            model_name=v_data.model_name,
+            max_weight_kg=v_data.max_weight_kg,
+            max_volume_m3=v_data.max_volume_m3,
+            fuel_consumption_l_100km=v_data.fuel_consumption_l_100km,
+            cost_per_km=v_data.cost_per_km,
+            status=VehicleStatus.AVAILABLE,
+            is_external=True,
+            driver_id=data.driver_id,
+        )
+        effective_driver_id = data.driver_id
+        new_vehicle = True
+
+    total_weight = sum(o.weight_kg for o in orders)
+    total_volume = sum(o.volume_m3 for o in orders)
+    if total_weight > vehicle.max_weight_kg:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Total weight {total_weight:.1f} kg exceeds vehicle limit {vehicle.max_weight_kg:.1f} kg",
+        )
+    if total_volume > vehicle.max_volume_m3:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Total volume {total_volume:.1f} m3 exceeds vehicle limit {vehicle.max_volume_m3:.1f} m3",
+        )
+
+    settings = get_system_settings(db)
+    depot = (settings.depot_lat, settings.depot_lon)
+    ordered_orders = order_stops_sequence(depot, orders)
+    evaluated = evaluate_route_geometry(depot, ordered_orders)
+    total_revenue = sum(o.revenue for o in ordered_orders)
+    financials = calc_route_financials(
+        evaluated["distance_km"],
+        evaluated["duration_min"],
+        vehicle,
+        total_revenue,
+        settings,
+    )
+
+    try:
+        if new_vehicle:
+            db.add(vehicle)
+            db.flush()
+
+        route = Route(
+            vehicle_id=vehicle.id,
+            driver_id=effective_driver_id,
+            status=RouteStatus.DRAFT,
+            total_distance_km=evaluated["distance_km"],
+            estimated_duration_min=evaluated["duration_min"],
+            estimated_cost=financials.estimated_cost,
+            estimated_revenue=financials.estimated_revenue,
+            profit_margin_pct=financials.profit_margin_pct,
+            planned_date=data.planned_date,
+        )
+        db.add(route)
+        db.flush()
+
+        stops: list[RouteStop] = []
+        for seq, (order, arrival) in enumerate(
+            zip(ordered_orders, evaluated["arrivals"]), start=1
+        ):
+            stop = RouteStop(
+                route_id=route.id,
+                order_id=order.id,
+                sequence_number=seq,
+                estimated_arrival=arrival,
+                status=StopStatus.PENDING,
+            )
+            db.add(stop)
+            stops.append(stop)
+            order.status = OrderStatus.ASSIGNED
+
+        db.commit()
+        db.refresh(route)
+    except SQLAlchemyError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to assign external vehicle: {exc.__class__.__name__}",
+        )
+
+    return _build_route_detail(route, vehicle, stops, settings, evaluated["geometry"])

@@ -1,11 +1,13 @@
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 from fastapi import HTTPException, status
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.modules.analytics.models import SystemSettings
 from app.modules.analytics.schemas import (
+    ArchiveResponse,
     DashboardKPI,
     RouteFinancials,
     RouteProfitabilityItem,
@@ -169,3 +171,47 @@ def get_profitability_report(
             )
         )
     return items
+
+
+def archive_completed_routes(db: Session, older_than_days: int = 90) -> ArchiveResponse:
+    cutoff_dt = datetime.now(timezone.utc) - timedelta(days=older_than_days)
+    cutoff_date = date.today() - timedelta(days=older_than_days)
+
+    routes = list(
+        db.scalars(
+            select(Route).where(
+                Route.status.in_([RouteStatus.COMPLETED, RouteStatus.CANCELLED]),
+                or_(Route.planned_date <= cutoff_date, Route.created_at <= cutoff_dt),
+            )
+        ).all()
+    )
+    if not routes:
+        return ArchiveResponse(archived_routes=0, archived_orders=0)
+
+    route_ids = [r.id for r in routes]
+    orders = list(
+        db.scalars(
+            select(Order)
+            .join(RouteStop, RouteStop.order_id == Order.id)
+            .where(
+                RouteStop.route_id.in_(route_ids),
+                Order.status == OrderStatus.DELIVERED,
+            )
+            .distinct()
+        ).all()
+    )
+
+    try:
+        for route in routes:
+            route.status = RouteStatus.ARCHIVED
+        for order in orders:
+            order.status = OrderStatus.ARCHIVED
+        db.commit()
+    except SQLAlchemyError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to archive routes: {exc.__class__.__name__}",
+        )
+
+    return ArchiveResponse(archived_routes=len(routes), archived_orders=len(orders))

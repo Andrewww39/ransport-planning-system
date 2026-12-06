@@ -9,6 +9,7 @@ from app.modules.auth.security import require_role
 from app.modules.orders.schemas import OrderOut
 from app.modules.routing.models import RouteStatus
 from app.modules.routing.schemas import (
+    AssignExternalRequest,
     PlanRequest,
     PlanResponse,
     RouteApproveRequest,
@@ -19,6 +20,7 @@ from app.modules.routing.schemas import (
 )
 from app.modules.routing.service import (
     approve_route,
+    assign_external_vehicle,
     delete_draft_route,
     get_route_detail,
     list_routes,
@@ -73,12 +75,12 @@ def edit_route_vehicle(
 
 
 @router.post("/routes/{route_id}/approve", response_model=RouteDetailOut)
-def approve(
+async def approve(
     route_id: int,
     data: RouteApproveRequest = RouteApproveRequest(),
     db: Session = Depends(get_db),
 ):
-    return approve_route(db, route_id, data)
+    return await approve_route(db, route_id, data)
 
 
 @router.delete("/routes/{route_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -90,3 +92,12 @@ def cancel_draft_route(route_id: int, db: Session = Depends(get_db)):
 @router.post("/unallocated/{order_id}/wait", response_model=OrderOut)
 def wait_unallocated_order(order_id: int, db: Session = Depends(get_db)):
     return move_unallocated_to_wait(db, order_id)
+
+
+@router.post(
+    "/unallocated/assign-external",
+    response_model=RouteDetailOut,
+    status_code=status.HTTP_201_CREATED,
+)
+def assign_external(data: AssignExternalRequest, db: Session = Depends(get_db)):
+    return assign_external_vehicle(db, data)

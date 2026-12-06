@@ -47,6 +47,15 @@ class RouteFinancials(BaseModel):
     is_profitable: bool
 
 
+class ArchiveRequest(BaseModel):
+    older_than_days: int = Field(default=90, ge=0)
+
+
+class ArchiveResponse(BaseModel):
+    archived_routes: int
+    archived_orders: int
+
+
 class DashboardKPI(BaseModel):
     new_orders: int
     assigned_orders: int
@@ -79,3 +88,12 @@ class RouteProfitabilityItem(BaseModel):
     estimated_profit: float
     profit_margin_pct: float
     is_profitable: bool
+
+
+class ArchiveRequest(BaseModel):
+    older_than_days: int = Field(default=90, ge=0)
+
+
+class ArchiveResponse(BaseModel):
+    archived_routes: int
+    archived_orders: int

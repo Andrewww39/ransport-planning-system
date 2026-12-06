@@ -1,7 +1,7 @@
 from datetime import date, datetime, time
 from enum import Enum
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.modules.analytics.schemas import RouteFinancials
 from app.modules.routing.models import RouteStatus, StopStatus
@@ -88,3 +88,41 @@ class RouteVehicleUpdateRequest(BaseModel):
 class RouteApproveRequest(BaseModel):
     driver_id: int | None = None
     force_approve: bool = False
+
+
+class ExternalVehicleInput(BaseModel):
+    plate_number: str = Field(min_length=2, max_length=32)
+    model_name: str = Field(min_length=2, max_length=120)
+    max_weight_kg: float = Field(gt=0)
+    max_volume_m3: float = Field(gt=0)
+    fuel_consumption_l_100km: float = Field(gt=0)
+    cost_per_km: float = Field(ge=0)
+
+    @field_validator("plate_number", "model_name")
+    @classmethod
+    def clean_text(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("Field cannot be empty")
+        return cleaned
+
+
+class AssignExternalRequest(BaseModel):
+    order_ids: list[int] = Field(min_length=1, max_length=30)
+    vehicle_id: int | None = None
+    vehicle: ExternalVehicleInput | None = None
+    driver_id: int | None = None
+    planned_date: date = Field(default_factory=date.today)
+
+    @field_validator("order_ids")
+    @classmethod
+    def unique_orders(cls, v: list[int]) -> list[int]:
+        if len(set(v)) != len(v):
+            raise ValueError("order_ids must not contain duplicates")
+        return v
+
+    @model_validator(mode="after")
+    def validate_vehicle_choice(self):
+        if (self.vehicle_id is None) == (self.vehicle is None):
+            raise ValueError("Provide either vehicle_id or vehicle")
+        return self
