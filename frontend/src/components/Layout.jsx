@@ -90,7 +90,9 @@ export default function Layout() {
 
   const primaryItems = user?.role === 'driver' ? DRIVER_ITEMS : DISPATCHER_ITEMS;
   const adminItems = user?.role === 'admin' ? ADMIN_ITEMS : [];
-  const titleKey = PAGE_TITLE_MAP[location.pathname] || 'app.title';
+  const titleKey = location.pathname.startsWith('/routes/')
+    ? 'routeDetail.title'
+    : PAGE_TITLE_MAP[location.pathname] || 'app.title';
 
   const handleLogout = () => {
     logout();

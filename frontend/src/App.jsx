@@ -10,9 +10,15 @@ import AdminUsersPage from './pages/AdminUsersPage';
 import DashboardPage from './pages/DashboardPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import LoginPage from './pages/LoginPage';
+import OrdersPage from './pages/OrdersPage';
 import PlaceholderPage from './pages/PlaceholderPage';
+import PlanningPage from './pages/PlanningPage';
 import ProfilePage from './pages/ProfilePage';
+import ProfitabilityPage from './pages/ProfitabilityPage';
 import RegisterPage from './pages/RegisterPage';
+import RouteDetailPage from './pages/RouteDetailPage';
+import RoutesPage from './pages/RoutesPage';
+import VehiclesPage from './pages/VehiclesPage';
 
 function RoleRedirect() {
   const { user, loading } = useAuth();
@@ -62,7 +68,7 @@ export default function App() {
               path="/orders"
               element={
                 <ProtectedRoute allowedRoles={['admin', 'dispatcher']}>
-                  <PlaceholderPage titleKey="nav.orders" />
+                  <OrdersPage />
                 </ProtectedRoute>
               }
             />
@@ -70,7 +76,7 @@ export default function App() {
               path="/vehicles"
               element={
                 <ProtectedRoute allowedRoles={['admin', 'dispatcher']}>
-                  <PlaceholderPage titleKey="nav.vehicles" />
+                  <VehiclesPage />
                 </ProtectedRoute>
               }
             />
@@ -78,7 +84,7 @@ export default function App() {
               path="/planning"
               element={
                 <ProtectedRoute allowedRoles={['admin', 'dispatcher']}>
-                  <PlaceholderPage titleKey="nav.planning" />
+                  <PlanningPage />
                 </ProtectedRoute>
               }
             />
@@ -86,7 +92,15 @@ export default function App() {
               path="/routes"
               element={
                 <ProtectedRoute allowedRoles={['admin', 'dispatcher']}>
-                  <PlaceholderPage titleKey="nav.routes" />
+                  <RoutesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/routes/:id"
+              element={
+                <ProtectedRoute allowedRoles={['admin', 'dispatcher']}>
+                  <RouteDetailPage />
                 </ProtectedRoute>
               }
             />
@@ -94,7 +108,7 @@ export default function App() {
               path="/profitability"
               element={
                 <ProtectedRoute allowedRoles={['admin', 'dispatcher']}>
-                  <PlaceholderPage titleKey="nav.profitability" />
+                  <ProfitabilityPage />
                 </ProtectedRoute>
               }
             />

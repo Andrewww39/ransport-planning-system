@@ -3,7 +3,7 @@ FROM node:20-alpine AS build
 WORKDIR /app
 
 COPY package.json ./
-RUN npm install
+RUN NODE_OPTIONS="--dns-result-order=ipv4first --no-network-family-autoselection" npm install --no-audit --no-fund --maxsockets=5 --fetch-timeout=15000
 
 COPY . .
 RUN npm run build

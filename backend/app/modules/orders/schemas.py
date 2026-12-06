@@ -194,6 +194,15 @@ class VehicleOut(BaseModel):
     driver_id: int | None
 
 
+class DriverOptionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    full_name: str
+    phone: str | None
+    is_active: bool
+
+
 class CompatibilityCreate(BaseModel):
     category_a: str = Field(min_length=1, max_length=100)
     category_b: str = Field(min_length=1, max_length=100)

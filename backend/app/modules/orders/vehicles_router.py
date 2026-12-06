@@ -6,7 +6,7 @@ from app.core.database import get_db
 from app.modules.auth.models import User, UserRole
 from app.modules.auth.security import require_role
 from app.modules.orders.models import Vehicle, VehicleStatus
-from app.modules.orders.schemas import VehicleCreate, VehicleOut, VehicleUpdate
+from app.modules.orders.schemas import DriverOptionOut, VehicleCreate, VehicleOut, VehicleUpdate
 from app.modules.routing.models import Route
 
 router = APIRouter(
@@ -27,6 +27,16 @@ def _validate_driver(db: Session, driver_id: int | None) -> None:
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Assigned user must have driver role",
         )
+
+
+@router.get("/drivers", response_model=list[DriverOptionOut])
+def list_drivers(db: Session = Depends(get_db)):
+    stmt = (
+        select(User)
+        .where(User.role == UserRole.DRIVER, User.is_active.is_(True))
+        .order_by(User.full_name.asc())
+    )
+    return list(db.scalars(stmt).all())
 
 
 @router.get("/", response_model=list[VehicleOut])
