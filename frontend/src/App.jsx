@@ -8,10 +8,10 @@ import AdminKeysPage from './pages/AdminKeysPage';
 import AdminSettingsPage from './pages/AdminSettingsPage';
 import AdminUsersPage from './pages/AdminUsersPage';
 import DashboardPage from './pages/DashboardPage';
+import DriverPage from './pages/DriverPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import LoginPage from './pages/LoginPage';
 import OrdersPage from './pages/OrdersPage';
-import PlaceholderPage from './pages/PlaceholderPage';
 import PlanningPage from './pages/PlanningPage';
 import ProfilePage from './pages/ProfilePage';
 import ProfitabilityPage from './pages/ProfitabilityPage';
@@ -140,7 +140,7 @@ export default function App() {
               path="/driver"
               element={
                 <ProtectedRoute allowedRoles={['driver']}>
-                  <PlaceholderPage titleKey="nav.driverRoutes" />
+                  <DriverPage />
                 </ProtectedRoute>
               }
             />

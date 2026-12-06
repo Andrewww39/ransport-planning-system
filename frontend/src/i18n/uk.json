@@ -398,6 +398,40 @@
     "addRule": "Додати правило",
     "noRules": "Правил сумісності ще не додано"
   },
+  "driver": {
+    "online": "Онлайн",
+    "onlinePending": "Онлайн: очікують синхронізації {{count}} дій",
+    "offlinePending": "Офлайн-режим: очікують синхронізації {{count}} дій",
+    "offline": "Офлайн-режим",
+    "syncBtn": "Синхронізувати",
+    "syncing": "Синхронізація...",
+    "syncDone": "Синхронізовано дій: {{count}}",
+    "queuedOffline": "Збережено локально. Синхронізується після відновлення зв'язку.",
+    "tabActive": "Активні рейси",
+    "tabCompleted": "Завершені",
+    "noActiveRoutes": "Немає активних рейсів",
+    "noCompletedRoutes": "Немає завершених рейсів",
+    "routeCardTitle": "Рейс #{{id}}",
+    "stopsProgress": "Виконано {{done}} з {{total}}",
+    "confirmReadiness": "Підтвердити готовність до рейсу",
+    "confirming": "Підтвердження...",
+    "openSheet": "Відкрити маршрутний лист",
+    "viewDetails": "Переглянути деталі",
+    "backToList": "До списку рейсів",
+    "tabStops": "Список точок",
+    "tabMap": "Карта маршруту",
+    "windowLabel": "Часове вікно",
+    "etaLabel": "Прибуття",
+    "cargoLabel": "Вантаж",
+    "currentStop": "Поточна зупинка",
+    "deliverBtn": "Підтвердити доставку",
+    "failBtn": "Не вдалося доставити",
+    "showActions": "Дії по зупинці",
+    "failConfirmTitle": "Підтвердження недоставки",
+    "failConfirmText": "Позначити зупинку «{{name}}» як недоставлену?",
+    "routeCompletedNotice": "Усі зупинки опрацьовано. Рейс завершено.",
+    "newRouteAssigned": "Отримано новий рейс"
+  },
   "placeholder": {
     "inProgress": "Цей розділ знаходиться в розробці та буде доступний у наступних етапах проєкту."
   },
@@ -446,6 +480,11 @@
     "Assigned vehicle is no longer available": "Призначене авто більше недоступне",
     "Selected vehicle is not available": "Обране авто недоступне",
     "Selected vehicle must be external": "Обране авто повинно бути найманим",
-    "Only unallocated orders can be moved to waiting pool": "У пул очікування можна перенести лише нерозподілені заявки"
+    "Only unallocated orders can be moved to waiting pool": "У пул очікування можна перенести лише нерозподілені заявки",
+    "Route is assigned to another driver": "Рейс призначено іншому водію",
+    "Only approved routes can be confirmed": "Підтвердити можна лише затверджений рейс",
+    "Stop not found": "Зупинку не знайдено",
+    "Stop belongs to another driver's route": "Зупинка належить рейсу іншого водія",
+    "Route must be in_progress to update stops": "Для оновлення зупинок рейс повинен мати статус «У дорозі»"
   }
 }

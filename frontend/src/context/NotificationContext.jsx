@@ -7,6 +7,7 @@ const NotificationContext = createContext(null);
 export function NotificationProvider({ children }) {
   const { user } = useAuth();
   const [notifications, setNotifications] = useState([]);
+  const [latestEvent, setLatestEvent] = useState(null);
   const [loading, setLoading] = useState(false);
   const wsRef = useRef(null);
   const pingTimerRef = useRef(null);
@@ -40,6 +41,7 @@ export function NotificationProvider({ children }) {
         wsRef.current = null;
       }
       setNotifications([]);
+      setLatestEvent(null);
       return undefined;
     }
 
@@ -79,6 +81,7 @@ export function NotificationProvider({ children }) {
             }
             return [data, ...prev];
           });
+          setLatestEvent(data);
         } catch {
           // ignore malformed frames
         }
@@ -136,6 +139,7 @@ export function NotificationProvider({ children }) {
     <NotificationContext.Provider
       value={{
         notifications,
+        latestEvent,
         unreadCount,
         loading,
         loadNotifications,

@@ -29,7 +29,7 @@ function FitRouteBounds({ points }) {
   return null;
 }
 
-export default function RouteMap({ depot, stops, geometry }) {
+export default function RouteMap({ depot, stops, geometry, heightClass = 'h-[520px]' }) {
   const { t } = useTranslation();
 
   const linePositions = useMemo(() => {
@@ -62,7 +62,7 @@ export default function RouteMap({ depot, stops, geometry }) {
   const depotIcon = useMemo(() => createDepotIcon(), []);
 
   return (
-    <div className="relative z-0 h-[520px] w-full rounded-md overflow-hidden border border-[#E2E8F0]">
+    <div className={`relative z-0 ${heightClass} w-full rounded-md overflow-hidden border border-[#E2E8F0]`}>
       <MapContainer
         center={depotPos || DEFAULT_CENTER}
         zoom={12}
@@ -89,17 +89,19 @@ export default function RouteMap({ depot, stops, geometry }) {
           </Marker>
         )}
 
-        {validStops.map((stop, idx) => (
-          <Marker
-            key={stop.id || stop.order_id}
-            position={[stop.latitude, stop.longitude]}
-            icon={createStopIcon(idx + 1, stop.status)}
-          >
-            <Popup>
-              <div className="text-xs text-[#0F172A] space-y-1 min-w-[180px]">
-                <p className="font-semibold text-sm">
-                  #{idx + 1} {stop.customer_name}
-                </p>
+        {validStops.map((stop, idx) => {
+          const num = stop.sequence_number || idx + 1;
+          return (
+            <Marker
+              key={stop.id || stop.order_id}
+              position={[stop.latitude, stop.longitude]}
+              icon={createStopIcon(num, stop.status)}
+            >
+              <Popup>
+                <div className="text-xs text-[#0F172A] space-y-1 min-w-[180px]">
+                  <p className="font-semibold text-sm">
+                    #{num} {stop.customer_name}
+                  </p>
                 <p className="text-[#64748B]">{stop.address}</p>
                 <p>
                   {t('routeDetail.popupWeight')}: {stop.weight_kg} {t('app.kg')}
@@ -114,7 +116,8 @@ export default function RouteMap({ depot, stops, geometry }) {
               </div>
             </Popup>
           </Marker>
-        ))}
+          );
+        })}
       </MapContainer>
     </div>
   );
