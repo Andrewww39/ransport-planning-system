@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -6,7 +6,14 @@ from app.core.database import get_db
 from app.modules.auth.models import User, UserRole
 from app.modules.auth.security import require_role
 from app.modules.orders.models import Vehicle, VehicleStatus
-from app.modules.orders.schemas import DriverOptionOut, VehicleCreate, VehicleOut, VehicleUpdate
+from app.modules.orders.schemas import (
+    DriverOptionOut,
+    VehicleCreate,
+    VehicleImportResult,
+    VehicleOut,
+    VehicleUpdate,
+)
+from app.modules.orders.service import MAX_IMPORT_BYTES, import_vehicles
 from app.modules.routing.models import Route
 
 router = APIRouter(
@@ -84,6 +91,15 @@ def create_vehicle(data: VehicleCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(vehicle)
     return vehicle
+
+
+@router.post("/import", response_model=VehicleImportResult)
+async def import_vehicles_file(
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+):
+    content = await file.read(MAX_IMPORT_BYTES + 1)
+    return import_vehicles(db, file.filename or "", content)
 
 
 @router.patch("/{vehicle_id}", response_model=VehicleOut)

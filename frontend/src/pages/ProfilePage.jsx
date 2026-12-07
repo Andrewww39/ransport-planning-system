@@ -73,20 +73,20 @@ export default function ProfilePage() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <section className="bg-white border border-[#E2E8F0] rounded-lg p-6">
-        <div className="flex items-center gap-2 mb-4 pb-3 border-b border-[#E2E8F0]">
-          <User className="h-4 w-4 text-[#64748B]" />
-          <h2 className="text-base font-semibold text-[#0F172A]">{t('profile.personalData')}</h2>
+      <section className="bg-white border border-[#E2E8E5] rounded-lg p-6">
+        <div className="flex items-center gap-2 mb-4 pb-3 border-b border-[#E2E8E5]">
+          <User className="h-4 w-4 text-[#52605B]" />
+          <h2 className="text-base font-semibold text-[#0F1412]">{t('profile.personalData')}</h2>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5 text-sm">
           <div>
-            <span className="text-[#64748B] block">{t('profile.emailLabel')}</span>
-            <span className="font-medium text-[#0F172A]">{user?.email}</span>
+            <span className="text-[#52605B] block">{t('profile.emailLabel')}</span>
+            <span className="font-medium text-[#0F1412]">{user?.email}</span>
           </div>
           <div>
-            <span className="text-[#64748B] block">{t('profile.roleLabel')}</span>
-            <span className="font-medium text-[#0F172A]">{t(`roles.${user?.role}`)}</span>
+            <span className="text-[#52605B] block">{t('profile.roleLabel')}</span>
+            <span className="font-medium text-[#0F1412]">{t(`roles.${user?.role}`)}</span>
           </div>
         </div>
 
@@ -97,8 +97,8 @@ export default function ProfilePage() {
           </div>
         )}
         {profileMsg && (
-          <div className="mb-4 flex items-start gap-2 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-sm text-[#0F172A]">
-            <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-[#1E293B]" />
+          <div className="mb-4 flex items-start gap-2 rounded-md border border-[#E2E8E5] bg-[#F8FAF9] px-3 py-2.5 text-sm text-[#0F1412]">
+            <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-[#065F46]" />
             <span>{profileMsg}</span>
           </div>
         )}
@@ -106,7 +106,7 @@ export default function ProfilePage() {
         <form onSubmit={handleProfileSave} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1">
+              <label className="block text-sm font-medium text-[#0F1412] mb-1">
                 {t('auth.fullName')}
               </label>
               <input
@@ -115,19 +115,19 @@ export default function ProfilePage() {
                 minLength={2}
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                className="w-full rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1">
+              <label className="block text-sm font-medium text-[#0F1412] mb-1">
                 {t('auth.phone')}
               </label>
               <input
                 type="text"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                className="w-full rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
               />
             </div>
           </div>
@@ -135,7 +135,7 @@ export default function ProfilePage() {
           <button
             type="submit"
             disabled={savingProfile}
-            className="inline-flex items-center gap-2 rounded-md bg-[#1E293B] px-4 py-2 text-sm font-medium text-white hover:bg-[#0F172A] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-md bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-60"
           >
             <Save className="h-4 w-4" />
             {savingProfile ? t('app.saving') : t('profile.updateProfile')}
@@ -143,10 +143,10 @@ export default function ProfilePage() {
         </form>
       </section>
 
-      <section className="bg-white border border-[#E2E8F0] rounded-lg p-6">
-        <div className="flex items-center gap-2 mb-4 pb-3 border-b border-[#E2E8F0]">
-          <Lock className="h-4 w-4 text-[#64748B]" />
-          <h2 className="text-base font-semibold text-[#0F172A]">{t('profile.security')}</h2>
+      <section className="bg-white border border-[#E2E8E5] rounded-lg p-6">
+        <div className="flex items-center gap-2 mb-4 pb-3 border-b border-[#E2E8E5]">
+          <Lock className="h-4 w-4 text-[#52605B]" />
+          <h2 className="text-base font-semibold text-[#0F1412]">{t('profile.security')}</h2>
         </div>
 
         {pwdErr && (
@@ -156,8 +156,8 @@ export default function ProfilePage() {
           </div>
         )}
         {pwdMsg && (
-          <div className="mb-4 flex items-start gap-2 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-sm text-[#0F172A]">
-            <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-[#1E293B]" />
+          <div className="mb-4 flex items-start gap-2 rounded-md border border-[#E2E8E5] bg-[#F8FAF9] px-3 py-2.5 text-sm text-[#0F1412]">
+            <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-[#065F46]" />
             <span>{pwdMsg}</span>
           </div>
         )}
@@ -165,7 +165,7 @@ export default function ProfilePage() {
         <form onSubmit={handlePasswordSave} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1">
+              <label className="block text-sm font-medium text-[#0F1412] mb-1">
                 {t('profile.currentPassword')}
               </label>
               <input
@@ -173,12 +173,12 @@ export default function ProfilePage() {
                 required
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                className="w-full rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1">
+              <label className="block text-sm font-medium text-[#0F1412] mb-1">
                 {t('profile.newPassword')}
               </label>
               <input
@@ -188,12 +188,12 @@ export default function ProfilePage() {
                 maxLength={64}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                className="w-full rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1">
+              <label className="block text-sm font-medium text-[#0F1412] mb-1">
                 {t('profile.confirmPassword')}
               </label>
               <input
@@ -203,17 +203,17 @@ export default function ProfilePage() {
                 maxLength={64}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                className="w-full rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
               />
             </div>
           </div>
 
-          <p className="text-xs text-[#64748B]">{t('auth.passwordHint')}</p>
+          <p className="text-xs text-[#52605B]">{t('auth.passwordHint')}</p>
 
           <button
             type="submit"
             disabled={savingPwd}
-            className="inline-flex items-center gap-2 rounded-md bg-[#1E293B] px-4 py-2 text-sm font-medium text-white hover:bg-[#0F172A] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-md bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-60"
           >
             <Lock className="h-4 w-4" />
             {savingPwd ? t('app.saving') : t('profile.changePassword')}

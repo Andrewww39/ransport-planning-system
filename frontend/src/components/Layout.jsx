@@ -40,6 +40,7 @@ const ADMIN_ITEMS = [
 const DRIVER_ITEMS = [{ to: '/driver', key: 'nav.driverRoutes', icon: Navigation }];
 
 const PAGE_TITLE_MAP = {
+  '/home': 'nav.home',
   '/dashboard': 'nav.dashboard',
   '/orders': 'nav.orders',
   '/vehicles': 'nav.vehicles',
@@ -108,8 +109,8 @@ export default function Layout() {
         className={({ isActive }) =>
           `flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
             isActive
-              ? 'bg-[#334155] text-white'
-              : 'text-[#CBD5E1] hover:bg-[#334155]/60 hover:text-white'
+              ? 'bg-[#065F46] text-white'
+              : 'text-[#A7B5B0] hover:bg-[#1F2926] hover:text-white'
           }`
         }
       >
@@ -120,28 +121,31 @@ export default function Layout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+    <div className="min-h-screen bg-[#F8FAF9] text-[#0F1412]">
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-30 bg-[#0F172A]/40 lg:hidden"
+          className="fixed inset-0 z-30 bg-[#0D1110]/50 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-60 bg-[#1E293B] text-white flex flex-col transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-60 bg-[#0D1110] text-white flex flex-col transition-transform duration-200 lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="h-14 px-4 flex items-center justify-between border-b border-[#334155]">
-          <Link to="/" className="flex items-center gap-2.5 text-white font-semibold text-base">
-            <Truck className="h-5 w-5 text-[#CBD5E1]" />
+        <div className="h-14 px-4 flex items-center justify-between border-b border-[#1F2926]">
+          <Link
+            to="/home"
+            className="flex items-center gap-2.5 text-white font-semibold text-base hover:text-[#ECFDF5] transition-colors"
+          >
+            <Truck className="h-5 w-5 text-[#10B981]" />
             <span>{t('app.shortName')}</span>
           </Link>
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden p-1 text-[#CBD5E1] hover:text-white"
+            className="lg:hidden p-1 text-[#A7B5B0] hover:text-white"
             aria-label={t('app.close')}
           >
             <X className="h-5 w-5" />
@@ -151,29 +155,29 @@ export default function Layout() {
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
           {primaryItems.map(renderNavLink)}
           {adminItems.length > 0 && (
-            <div className="pt-3 mt-3 border-t border-[#334155] space-y-1">
+            <div className="pt-3 mt-3 border-t border-[#1F2926] space-y-1">
               {adminItems.map(renderNavLink)}
             </div>
           )}
         </nav>
 
-        <div className="px-4 py-3 border-t border-[#334155] text-xs text-[#94A3B8]">
+        <div className="px-4 py-3 border-t border-[#1F2926] text-xs text-[#8E9E98]">
           {t(`roles.${user?.role}`)}
         </div>
       </aside>
 
       <div className="lg:pl-60 min-h-screen flex flex-col">
-        <header className="sticky top-0 z-20 h-14 bg-white border-b border-[#E2E8F0] px-4 lg:px-6 flex items-center justify-between">
+        <header className="sticky top-0 z-20 h-14 bg-white border-b border-[#E2E8E5] px-4 lg:px-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-1.5 rounded-md border border-[#E2E8F0] text-[#0F172A] hover:bg-[#F8FAFC]"
+              className="lg:hidden p-1.5 rounded-md border border-[#E2E8E5] text-[#0F1412] hover:bg-[#F8FAF9]"
               aria-label="Menu"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <h1 className="text-base font-semibold text-[#0F172A]">{t(titleKey)}</h1>
+            <h1 className="text-base font-semibold text-[#0F1412]">{t(titleKey)}</h1>
           </div>
 
           <div className="flex items-center gap-3">
@@ -181,7 +185,7 @@ export default function Layout() {
               <button
                 type="button"
                 onClick={() => setNotifOpen((prev) => !prev)}
-                className="relative p-2 rounded-md border border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F8FAFC]"
+                className="relative p-2 rounded-md border border-[#E2E8E5] bg-white text-[#0F1412] hover:bg-[#F8FAF9]"
                 aria-label={t('notifications.title')}
               >
                 <Bell className="h-4 w-4" />
@@ -193,25 +197,25 @@ export default function Layout() {
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 bg-white border border-[#E2E8F0] rounded-md shadow-sm z-30">
-                  <div className="px-3.5 py-2.5 border-b border-[#E2E8F0] flex items-center justify-between">
-                    <span className="text-sm font-semibold text-[#0F172A]">
+                <div className="absolute right-0 mt-2 w-80 bg-white border border-[#E2E8E5] rounded-md shadow-sm z-30">
+                  <div className="px-3.5 py-2.5 border-b border-[#E2E8E5] flex items-center justify-between">
+                    <span className="text-sm font-semibold text-[#0F1412]">
                       {t('notifications.title')}
                     </span>
                     {unreadCount > 0 && (
                       <button
                         type="button"
                         onClick={markAllRead}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#1E293B] hover:text-[#0F172A]"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#065F46] hover:text-[#047857]"
                       >
                         <CheckCheck className="h-3.5 w-3.5" />
                         {t('notifications.markAllRead')}
                       </button>
                     )}
                   </div>
-                  <div className="max-h-80 overflow-y-auto divide-y divide-[#E2E8F0]">
+                  <div className="max-h-80 overflow-y-auto divide-y divide-[#E2E8E5]">
                     {notifications.length === 0 ? (
-                      <p className="px-3.5 py-6 text-center text-sm text-[#64748B]">
+                      <p className="px-3.5 py-6 text-center text-sm text-[#52605B]">
                         {t('notifications.empty')}
                       </p>
                     ) : (
@@ -224,24 +228,24 @@ export default function Layout() {
                               markAsRead(n.id);
                             }
                           }}
-                          className={`w-full text-left px-3.5 py-2.5 hover:bg-[#F8FAFC] transition-colors ${
-                            n.is_read ? 'bg-white' : 'bg-[#F8FAFC]'
+                          className={`w-full text-left px-3.5 py-2.5 hover:bg-[#F8FAF9] transition-colors ${
+                            n.is_read ? 'bg-white' : 'bg-[#ECFDF5]'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
                             <span
                               className={`text-sm ${
-                                n.is_read ? 'font-normal text-[#0F172A]' : 'font-semibold text-[#0F172A]'
+                                n.is_read ? 'font-normal text-[#0F1412]' : 'font-semibold text-[#0F1412]'
                               }`}
                             >
                               {n.title}
                             </span>
                             {!n.is_read && (
-                              <span className="mt-1.5 h-2 w-2 rounded-full bg-[#1E293B] shrink-0" />
+                              <span className="mt-1.5 h-2 w-2 rounded-full bg-[#065F46] shrink-0" />
                             )}
                           </div>
-                          <p className="text-xs text-[#64748B] mt-0.5">{n.message}</p>
-                          <p className="text-[11px] text-[#64748B] mt-1">
+                          <p className="text-xs text-[#52605B] mt-0.5">{n.message}</p>
+                          <p className="text-[11px] text-[#52605B] mt-1">
                             {formatNotifTime(n.created_at)}
                           </p>
                         </button>
@@ -254,19 +258,19 @@ export default function Layout() {
 
             <Link
               to="/profile"
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-[#E2E8F0] bg-white text-sm text-[#0F172A] hover:bg-[#F8FAFC]"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-[#E2E8E5] bg-white text-sm text-[#0F1412] hover:bg-[#F8FAF9]"
             >
-              <User className="h-4 w-4 text-[#64748B]" />
+              <User className="h-4 w-4 text-[#52605B]" />
               <span className="hidden sm:inline max-w-[160px] truncate">{user?.full_name}</span>
             </Link>
 
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#E2E8F0] bg-white text-sm text-[#0F172A] hover:bg-[#F8FAFC]"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#E2E8E5] bg-white text-sm text-[#0F1412] hover:bg-[#F8FAF9]"
               title={t('nav.logout')}
             >
-              <LogOut className="h-4 w-4 text-[#64748B]" />
+              <LogOut className="h-4 w-4 text-[#52605B]" />
               <span className="hidden md:inline">{t('nav.logout')}</span>
             </button>
           </div>

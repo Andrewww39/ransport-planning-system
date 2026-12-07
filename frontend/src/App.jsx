@@ -10,6 +10,7 @@ import AdminUsersPage from './pages/AdminUsersPage';
 import DashboardPage from './pages/DashboardPage';
 import DriverPage from './pages/DriverPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import OrdersPage from './pages/OrdersPage';
 import PlanningPage from './pages/PlanningPage';
@@ -24,8 +25,8 @@ function RoleRedirect() {
   const { user, loading } = useAuth();
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-[#64748B]" />
+      <div className="min-h-screen bg-[#F8FAF9] flex items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-[#52605B]" />
       </div>
     );
   }
@@ -48,6 +49,14 @@ export default function App() {
               </ProtectedRoute>
             }
           >
+            <Route
+              path="/home"
+              element={
+                <ProtectedRoute allowedRoles={['admin', 'dispatcher', 'driver']}>
+                  <HomePage />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/profile"
               element={

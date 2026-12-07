@@ -194,6 +194,12 @@ class VehicleOut(BaseModel):
     driver_id: int | None
 
 
+class VehicleImportResult(BaseModel):
+    imported_count: int
+    failed_count: int
+    errors: list[str]
+
+
 class DriverOptionOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

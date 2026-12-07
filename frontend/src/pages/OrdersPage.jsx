@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   AlertCircle,
+  ArrowDown,
+  ArrowUp,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -17,6 +19,7 @@ import {
 } from 'lucide-react';
 import api, { extractApiError } from '../api/client';
 import OrderLocationModal from '../components/OrderLocationModal';
+import SortableTh from '../components/SortableTh';
 import { formatMoney, formatTime } from '../utils/format';
 
 const ORDER_STATUSES = [
@@ -52,6 +55,8 @@ export default function OrdersPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('id');
+  const [sortDir, setSortDir] = useState('desc');
   const [categories, setCategories] = useState([]);
   const [depotCenter, setDepotCenter] = useState(null);
 
@@ -99,7 +104,7 @@ export default function OrdersPage() {
     setLoading(true);
     setError('');
     try {
-      const params = { page, page_size: pageSize };
+      const params = { page, page_size: pageSize, sort_by: sortBy, sort_dir: sortDir };
       if (search.trim()) params.search = search.trim();
       if (statusFilter !== 'all') params.status = statusFilter;
       if (categoryFilter !== 'all') params.cargo_category = categoryFilter;
@@ -113,7 +118,7 @@ export default function OrdersPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, pageSize, search, statusFilter, categoryFilter, t]);
+  }, [page, pageSize, sortBy, sortDir, search, statusFilter, categoryFilter, t]);
 
   useEffect(() => {
     loadMeta();
@@ -134,6 +139,16 @@ export default function OrdersPage() {
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const fromItem = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const toItem = Math.min(total, page * pageSize);
+
+  const handleSort = (field) => {
+    if (sortBy === field) {
+      setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortBy(field);
+      setSortDir(field === 'status' ? 'asc' : 'desc');
+    }
+    setPage(1);
+  };
 
   const openCreateModal = () => {
     setEditingOrder(null);
@@ -257,7 +272,7 @@ export default function OrdersPage() {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 rounded-md bg-[#1E293B] px-4 py-2 text-sm font-medium text-white hover:bg-[#0F172A]"
+            className="inline-flex items-center gap-2 rounded-md bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857]"
           >
             <Plus className="h-4 w-4" />
             {t('orders.createBtn')}
@@ -270,9 +285,9 @@ export default function OrdersPage() {
               setGeocodingOrders([]);
               setImportOpen(true);
             }}
-            className="inline-flex items-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+            className="inline-flex items-center gap-2 rounded-md border border-[#CBD5D0] bg-white px-4 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
           >
-            <Upload className="h-4 w-4 text-[#64748B]" />
+            <Upload className="h-4 w-4 text-[#065F46]" />
             {t('orders.importBtn')}
           </button>
         </div>
@@ -281,9 +296,9 @@ export default function OrdersPage() {
           type="button"
           onClick={loadOrders}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9] disabled:opacity-60"
         >
-          <RefreshCw className={`h-4 w-4 text-[#64748B] ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`h-4 w-4 text-[#52605B] ${loading ? 'animate-spin' : ''}`} />
           {t('app.refresh')}
         </button>
       </div>
@@ -300,9 +315,9 @@ export default function OrdersPage() {
         </div>
       )}
 
-      <div className="bg-white border border-[#E2E8F0] rounded-lg p-4 flex flex-col md:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="h-4 w-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+      <div className="bg-white border border-[#E2E8E5] rounded-lg p-4 flex flex-wrap gap-3">
+        <div className="relative flex-1 min-w-[220px]">
+          <Search className="h-4 w-4 text-[#52605B] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
@@ -311,7 +326,7 @@ export default function OrdersPage() {
               setPage(1);
             }}
             placeholder={t('orders.searchPlaceholder')}
-            className="w-full rounded-md border border-[#CBD5E1] bg-white pl-9 pr-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+            className="w-full rounded-md border border-[#CBD5D0] bg-white pl-9 pr-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
           />
         </div>
 
@@ -321,7 +336,7 @@ export default function OrdersPage() {
             setStatusFilter(e.target.value);
             setPage(1);
           }}
-          className="rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+          className="rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
         >
           <option value="all">{t('orders.allStatuses')}</option>
           {ORDER_STATUSES.map((st) => (
@@ -337,7 +352,7 @@ export default function OrdersPage() {
             setCategoryFilter(e.target.value);
             setPage(1);
           }}
-          className="rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+          className="rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
         >
           <option value="all">{t('orders.allCategories')}</option>
           {categoryOptions.map((cat) => (
@@ -347,72 +362,131 @@ export default function OrdersPage() {
           ))}
         </select>
 
-        {(search || statusFilter !== 'all' || categoryFilter !== 'all') && (
+        <div className="inline-flex items-center gap-1.5">
+          <select
+            value={sortBy}
+            onChange={(e) => {
+              const next = e.target.value;
+              setSortBy(next);
+              setSortDir(next === 'status' ? 'asc' : 'desc');
+              setPage(1);
+            }}
+            aria-label={t('app.sortBy')}
+            className="rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+          >
+            <option value="id">{t('orders.sortDefault')}</option>
+            <option value="status">{t('orders.sortStatus')}</option>
+            <option value="revenue">{t('orders.sortRevenue')}</option>
+            <option value="weight_kg">{t('orders.sortWeight')}</option>
+            <option value="volume_m3">{t('orders.sortVolume')}</option>
+          </select>
+          <button
+            type="button"
+            onClick={() => {
+              setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+              setPage(1);
+            }}
+            title={sortDir === 'asc' ? t('app.sortAsc') : t('app.sortDesc')}
+            className="p-2 rounded-md border border-[#CBD5D0] bg-white text-[#065F46] hover:bg-[#ECFDF5]"
+          >
+            {sortDir === 'asc' ? (
+              <ArrowUp className="h-4 w-4" />
+            ) : (
+              <ArrowDown className="h-4 w-4" />
+            )}
+          </button>
+        </div>
+
+        {(search ||
+          statusFilter !== 'all' ||
+          categoryFilter !== 'all' ||
+          sortBy !== 'id' ||
+          sortDir !== 'desc') && (
           <button
             type="button"
             onClick={() => {
               setSearch('');
               setStatusFilter('all');
               setCategoryFilter('all');
+              setSortBy('id');
+              setSortDir('desc');
               setPage(1);
             }}
-            className="rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] hover:bg-[#F8FAFC]"
+            className="rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] hover:bg-[#F8FAF9]"
           >
             {t('app.reset')}
           </button>
         )}
       </div>
 
-      <div className="bg-white border border-[#E2E8F0] rounded-lg overflow-hidden">
+      <div className="bg-white border border-[#E2E8E5] rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B]">
+            <thead className="bg-[#F8FAF9] border-b border-[#E2E8E5] text-[#52605B]">
               <tr>
                 <th className="px-4 py-3 font-medium">{t('orders.colCustomer')}</th>
                 <th className="px-4 py-3 font-medium">{t('orders.colAddress')}</th>
-                <th className="px-4 py-3 font-medium">{t('orders.colCargo')}</th>
+                <SortableTh
+                  label={t('orders.colCargo')}
+                  field="weight_kg"
+                  sortBy={sortBy}
+                  sortDir={sortDir}
+                  onSort={handleSort}
+                />
                 <th className="px-4 py-3 font-medium">{t('orders.colWindow')}</th>
-                <th className="px-4 py-3 font-medium">{t('orders.colRevenue')}</th>
+                <SortableTh
+                  label={t('orders.colRevenue')}
+                  field="revenue"
+                  sortBy={sortBy}
+                  sortDir={sortDir}
+                  onSort={handleSort}
+                />
                 <th className="px-4 py-3 font-medium">{t('orders.colCoords')}</th>
-                <th className="px-4 py-3 font-medium">{t('orders.colStatus')}</th>
+                <SortableTh
+                  label={t('orders.colStatus')}
+                  field="status"
+                  sortBy={sortBy}
+                  sortDir={sortDir}
+                  onSort={handleSort}
+                />
                 <th className="px-4 py-3 font-medium text-right">{t('app.actions')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0]">
+            <tbody className="divide-y divide-[#E2E8E5]">
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-[#64748B]">
+                  <td colSpan={8} className="px-4 py-8 text-center text-[#52605B]">
                     <Loader2 className="h-5 w-5 animate-spin inline-block mr-2" />
                     {t('app.loading')}
                   </td>
                 </tr>
               ) : orders.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-[#64748B]">
+                  <td colSpan={8} className="px-4 py-8 text-center text-[#52605B]">
                     {t('app.noData')}
                   </td>
                 </tr>
               ) : (
                 orders.map((order) => (
-                  <tr key={order.id} className="hover:bg-[#F8FAFC]">
+                  <tr key={order.id} className="hover:bg-[#F8FAF9]">
                     <td className="px-4 py-3">
-                      <p className="font-medium text-[#0F172A]">{order.customer_name}</p>
-                      <p className="text-xs text-[#64748B]">
+                      <p className="font-medium text-[#0F1412]">{order.customer_name}</p>
+                      <p className="text-xs text-[#52605B]">
                         {order.external_id ? `${order.external_id} · ` : ''}
                         {t('orders.colPriority')}: {order.priority}
                       </p>
                     </td>
-                    <td className="px-4 py-3 text-[#0F172A] max-w-[240px]">{order.address}</td>
+                    <td className="px-4 py-3 text-[#0F1412] max-w-[240px]">{order.address}</td>
                     <td className="px-4 py-3">
-                      <p className="text-[#0F172A]">
+                      <p className="text-[#0F1412]">
                         {order.weight_kg} {t('app.kg')} · {order.volume_m3} {t('app.m3')}
                       </p>
-                      <p className="text-xs text-[#64748B]">{order.cargo_category}</p>
+                      <p className="text-xs text-[#52605B]">{order.cargo_category}</p>
                     </td>
-                    <td className="px-4 py-3 text-[#0F172A] whitespace-nowrap">
+                    <td className="px-4 py-3 text-[#0F1412] whitespace-nowrap">
                       {formatTime(order.time_window_start)} – {formatTime(order.time_window_end)}
                     </td>
-                    <td className="px-4 py-3 text-[#0F172A] whitespace-nowrap">
+                    <td className="px-4 py-3 text-[#0F1412] whitespace-nowrap">
                       {formatMoney(order.revenue)} {t('app.currency')}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
@@ -429,7 +503,7 @@ export default function OrdersPage() {
                         <button
                           type="button"
                           onClick={() => setLocationTarget(order)}
-                          className="inline-flex items-center gap-1 text-xs text-[#64748B] hover:text-[#0F172A]"
+                          className="inline-flex items-center gap-1 text-xs text-[#52605B] hover:text-[#065F46]"
                           title={t('orders.pickOnMap')}
                         >
                           <MapPin className="h-3.5 w-3.5" />
@@ -437,7 +511,7 @@ export default function OrdersPage() {
                         </button>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-[#0F172A] whitespace-nowrap">
+                    <td className="px-4 py-3 text-[#0F1412] whitespace-nowrap">
                       {t(`orders.statuses.${order.status}`, { defaultValue: order.status })}
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -446,8 +520,8 @@ export default function OrdersPage() {
                           type="button"
                           onClick={() => setLocationTarget(order)}
                           title={t('orders.pickOnMap')}
-                          className={`p-1.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] ${
-                            order.needs_geocoding ? 'text-[#DC2626]' : 'text-[#0F172A]'
+                          className={`p-1.5 rounded border border-[#E2E8E5] hover:bg-[#F8FAF9] ${
+                            order.needs_geocoding ? 'text-[#DC2626]' : 'text-[#0F1412]'
                           }`}
                         >
                           <MapPin className="h-4 w-4" />
@@ -456,7 +530,7 @@ export default function OrdersPage() {
                           type="button"
                           onClick={() => openEditModal(order)}
                           title={t('app.edit')}
-                          className="p-1.5 rounded border border-[#E2E8F0] text-[#0F172A] hover:bg-[#F8FAFC]"
+                          className="p-1.5 rounded border border-[#E2E8E5] text-[#0F1412] hover:bg-[#F8FAF9]"
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
@@ -464,7 +538,7 @@ export default function OrdersPage() {
                           type="button"
                           onClick={() => setDeleteTarget(order)}
                           title={t('app.delete')}
-                          className="p-1.5 rounded border border-[#E2E8F0] text-[#DC2626] hover:bg-[#FEF2F2]"
+                          className="p-1.5 rounded border border-[#E2E8E5] text-[#DC2626] hover:bg-[#FEF2F2]"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -477,7 +551,7 @@ export default function OrdersPage() {
           </table>
         </div>
 
-        <div className="px-4 py-3 border-t border-[#E2E8F0] bg-[#F8FAFC] flex flex-wrap items-center justify-between gap-3 text-sm text-[#64748B]">
+        <div className="px-4 py-3 border-t border-[#E2E8E5] bg-[#F8FAF9] flex flex-wrap items-center justify-between gap-3 text-sm text-[#52605B]">
           <span>
             {t('orders.pageInfo', { from: fromItem, to: toItem, total })}
           </span>
@@ -486,7 +560,7 @@ export default function OrdersPage() {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex items-center gap-1 rounded-md border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-md border border-[#CBD5D0] bg-white px-3 py-1.5 text-sm text-[#0F1412] hover:bg-[#F8FAF9] disabled:opacity-50"
             >
               <ChevronLeft className="h-4 w-4" />
               {t('orders.prevPage')}
@@ -496,7 +570,7 @@ export default function OrdersPage() {
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="inline-flex items-center gap-1 rounded-md border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-md border border-[#CBD5D0] bg-white px-3 py-1.5 text-sm text-[#0F1412] hover:bg-[#F8FAF9] disabled:opacity-50"
             >
               {t('orders.nextPage')}
               <ChevronRight className="h-4 w-4" />
@@ -506,16 +580,16 @@ export default function OrdersPage() {
       </div>
 
       {formOpen && (
-        <div className="fixed inset-0 z-50 bg-[#0F172A]/40 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-white border border-[#E2E8F0] rounded-lg p-6 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-[#0D1110]/50 flex items-center justify-center p-4">
+          <div className="w-full max-w-lg bg-white border border-[#E2E8E5] rounded-lg p-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-semibold text-[#0F172A]">
+              <h2 className="text-base font-semibold text-[#0F1412]">
                 {editingOrder ? t('orders.editTitle') : t('orders.createTitle')}
               </h2>
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
-                className="p-1 text-[#64748B] hover:text-[#0F172A]"
+                className="p-1 text-[#52605B] hover:text-[#0F1412]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -524,7 +598,7 @@ export default function OrdersPage() {
             <form onSubmit={handleSaveForm} className="space-y-3.5">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
-                  <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                  <label className="block text-sm font-medium text-[#0F1412] mb-1">
                     {t('orders.customerName')}
                   </label>
                   <input
@@ -534,11 +608,11 @@ export default function OrdersPage() {
                     onChange={(e) =>
                       setFormData((p) => ({ ...p, customer_name: e.target.value }))
                     }
-                    className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                    className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                  <label className="block text-sm font-medium text-[#0F1412] mb-1">
                     {t('orders.externalId')}
                   </label>
                   <input
@@ -547,13 +621,13 @@ export default function OrdersPage() {
                     onChange={(e) =>
                       setFormData((p) => ({ ...p, external_id: e.target.value }))
                     }
-                    className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                    className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                <label className="block text-sm font-medium text-[#0F1412] mb-1">
                   {t('orders.address')}
                 </label>
                 <input
@@ -561,13 +635,13 @@ export default function OrdersPage() {
                   required
                   value={formData.address}
                   onChange={(e) => setFormData((p) => ({ ...p, address: e.target.value }))}
-                  className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                  className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                  <label className="block text-sm font-medium text-[#0F1412] mb-1">
                     {t('orders.weightKg')}
                   </label>
                   <input
@@ -577,11 +651,11 @@ export default function OrdersPage() {
                     required
                     value={formData.weight_kg}
                     onChange={(e) => setFormData((p) => ({ ...p, weight_kg: e.target.value }))}
-                    className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                    className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                  <label className="block text-sm font-medium text-[#0F1412] mb-1">
                     {t('orders.volumeM3')}
                   </label>
                   <input
@@ -591,11 +665,11 @@ export default function OrdersPage() {
                     required
                     value={formData.volume_m3}
                     onChange={(e) => setFormData((p) => ({ ...p, volume_m3: e.target.value }))}
-                    className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                    className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                  <label className="block text-sm font-medium text-[#0F1412] mb-1">
                     {t('orders.cargoCategory')}
                   </label>
                   <input
@@ -606,7 +680,7 @@ export default function OrdersPage() {
                     onChange={(e) =>
                       setFormData((p) => ({ ...p, cargo_category: e.target.value }))
                     }
-                    className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                    className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
                   />
                   <datalist id="cargo-categories-list">
                     {categoryOptions.map((cat) => (
@@ -618,7 +692,7 @@ export default function OrdersPage() {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                  <label className="block text-sm font-medium text-[#0F1412] mb-1">
                     {t('orders.windowStart')}
                   </label>
                   <input
@@ -628,11 +702,11 @@ export default function OrdersPage() {
                     onChange={(e) =>
                       setFormData((p) => ({ ...p, time_window_start: e.target.value }))
                     }
-                    className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                    className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                  <label className="block text-sm font-medium text-[#0F1412] mb-1">
                     {t('orders.windowEnd')}
                   </label>
                   <input
@@ -642,11 +716,11 @@ export default function OrdersPage() {
                     onChange={(e) =>
                       setFormData((p) => ({ ...p, time_window_end: e.target.value }))
                     }
-                    className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                    className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                  <label className="block text-sm font-medium text-[#0F1412] mb-1">
                     {t('orders.revenue')}
                   </label>
                   <input
@@ -656,11 +730,11 @@ export default function OrdersPage() {
                     required
                     value={formData.revenue}
                     onChange={(e) => setFormData((p) => ({ ...p, revenue: e.target.value }))}
-                    className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                    className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                  <label className="block text-sm font-medium text-[#0F1412] mb-1">
                     {t('orders.priority')}
                   </label>
                   <input
@@ -670,7 +744,7 @@ export default function OrdersPage() {
                     required
                     value={formData.priority}
                     onChange={(e) => setFormData((p) => ({ ...p, priority: e.target.value }))}
-                    className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                    className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
                   />
                 </div>
               </div>
@@ -679,14 +753,14 @@ export default function OrdersPage() {
                 <button
                   type="button"
                   onClick={() => setFormOpen(false)}
-                  className="rounded-md border border-[#CBD5E1] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                  className="rounded-md border border-[#CBD5D0] bg-white px-4 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
                 >
                   {t('app.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={savingForm}
-                  className="rounded-md bg-[#1E293B] px-4 py-2 text-sm font-medium text-white hover:bg-[#0F172A] disabled:opacity-60"
+                  className="rounded-md bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-60"
                 >
                   {savingForm ? t('app.saving') : t('app.save')}
                 </button>
@@ -697,16 +771,16 @@ export default function OrdersPage() {
       )}
 
       {importOpen && (
-        <div className="fixed inset-0 z-50 bg-[#0F172A]/40 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-white border border-[#E2E8F0] rounded-lg p-6 max-h-[90vh] overflow-y-auto space-y-4">
+        <div className="fixed inset-0 z-50 bg-[#0D1110]/50 flex items-center justify-center p-4">
+          <div className="w-full max-w-lg bg-white border border-[#E2E8E5] rounded-lg p-6 max-h-[90vh] overflow-y-auto space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-[#0F172A]">
+              <h2 className="text-base font-semibold text-[#0F1412]">
                 {t('orders.importTitle')}
               </h2>
               <button
                 type="button"
                 onClick={() => setImportOpen(false)}
-                className="p-1 text-[#64748B] hover:text-[#0F172A]"
+                className="p-1 text-[#52605B] hover:text-[#0F1412]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -714,14 +788,14 @@ export default function OrdersPage() {
 
             <form onSubmit={handleImportSubmit} className="space-y-3">
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1.5">
+                <label className="block text-sm font-medium text-[#0F1412] mb-1.5">
                   {t('orders.importFileLabel')}
                 </label>
                 <input
                   type="file"
                   accept=".csv,.json"
                   onChange={(e) => setImportFile(e.target.files?.[0] || null)}
-                  className="w-full text-sm text-[#0F172A] file:mr-3 file:rounded-md file:border file:border-[#CBD5E1] file:bg-[#F8FAFC] file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-[#0F172A]"
+                  className="w-full text-sm text-[#0F1412] file:mr-3 file:rounded-md file:border file:border-[#CBD5D0] file:bg-[#F8FAF9] file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-[#0F1412]"
                 />
               </div>
 
@@ -729,14 +803,14 @@ export default function OrdersPage() {
                 <button
                   type="button"
                   onClick={() => setImportOpen(false)}
-                  className="rounded-md border border-[#CBD5E1] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                  className="rounded-md border border-[#CBD5D0] bg-white px-4 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
                 >
                   {t('app.close')}
                 </button>
                 <button
                   type="submit"
                   disabled={!importFile || importing}
-                  className="rounded-md bg-[#1E293B] px-4 py-2 text-sm font-medium text-white hover:bg-[#0F172A] disabled:opacity-50"
+                  className="rounded-md bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-50"
                 >
                   {importing ? t('orders.importing') : t('orders.importSubmit')}
                 </button>
@@ -744,24 +818,24 @@ export default function OrdersPage() {
             </form>
 
             {importResult && (
-              <div className="border-t border-[#E2E8F0] pt-4 space-y-3">
-                <div className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
-                  <CheckCircle2 className="h-4 w-4 text-[#1E293B]" />
+              <div className="border-t border-[#E2E8E5] pt-4 space-y-3">
+                <div className="flex items-center gap-2 text-sm font-semibold text-[#0F1412]">
+                  <CheckCircle2 className="h-4 w-4 text-[#065F46]" />
                   <span>{t('orders.importSummary')}</span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                    <p className="text-xs text-[#64748B]">{t('orders.importedCount')}</p>
-                    <p className="text-lg font-semibold text-[#0F172A] mt-0.5">
+                  <div className="rounded-md border border-[#E2E8E5] bg-[#ECFDF5] p-3">
+                    <p className="text-xs text-[#52605B]">{t('orders.importedCount')}</p>
+                    <p className="text-lg font-semibold text-[#065F46] mt-0.5">
                       {importResult.imported_count}
                     </p>
                   </div>
-                  <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                    <p className="text-xs text-[#64748B]">{t('orders.failedCount')}</p>
+                  <div className="rounded-md border border-[#E2E8E5] bg-[#F8FAF9] p-3">
+                    <p className="text-xs text-[#52605B]">{t('orders.failedCount')}</p>
                     <p
                       className={`text-lg font-semibold mt-0.5 ${
-                        importResult.failed_count > 0 ? 'text-[#DC2626]' : 'text-[#0F172A]'
+                        importResult.failed_count > 0 ? 'text-[#DC2626]' : 'text-[#0F1412]'
                       }`}
                     >
                       {importResult.failed_count}
@@ -779,28 +853,28 @@ export default function OrdersPage() {
                 )}
 
                 {geocodingOrders.length > 0 && (
-                  <div className="rounded-md border border-[#E2E8F0] p-3 space-y-2">
+                  <div className="rounded-md border border-[#E2E8E5] p-3 space-y-2">
                     <p className="text-xs font-semibold text-[#DC2626]">
                       {t('orders.needsGeocodingList')} ({geocodingOrders.length}):
                     </p>
-                    <div className="divide-y divide-[#E2E8F0] max-h-44 overflow-y-auto">
+                    <div className="divide-y divide-[#E2E8E5] max-h-44 overflow-y-auto">
                       {geocodingOrders.map((o) => (
                         <div
                           key={o.id}
                           className="py-2 flex items-center justify-between gap-2 text-xs"
                         >
                           <div className="min-w-0">
-                            <p className="font-medium text-[#0F172A] truncate">
+                            <p className="font-medium text-[#0F1412] truncate">
                               {o.customer_name}
                             </p>
                             {o.address && (
-                              <p className="text-[#64748B] truncate">{o.address}</p>
+                              <p className="text-[#52605B] truncate">{o.address}</p>
                             )}
                           </div>
                           <button
                             type="button"
                             onClick={() => setLocationTarget(o)}
-                            className="shrink-0 inline-flex items-center gap-1 rounded border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                            className="shrink-0 inline-flex items-center gap-1 rounded border border-[#CBD5D0] bg-white px-2.5 py-1 text-xs font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
                           >
                             <MapPin className="h-3.5 w-3.5 text-[#DC2626]" />
                             {t('orders.pickOnMap')}
@@ -817,19 +891,19 @@ export default function OrdersPage() {
       )}
 
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 bg-[#0F172A]/40 flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-white border border-[#E2E8F0] rounded-lg p-6">
-            <h2 className="text-base font-semibold text-[#0F172A] mb-2">
+        <div className="fixed inset-0 z-50 bg-[#0D1110]/50 flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-white border border-[#E2E8E5] rounded-lg p-6">
+            <h2 className="text-base font-semibold text-[#0F1412] mb-2">
               {t('orders.deleteConfirmTitle')}
             </h2>
-            <p className="text-sm text-[#64748B] mb-5">
+            <p className="text-sm text-[#52605B] mb-5">
               {t('orders.deleteConfirmText', { name: deleteTarget.customer_name })}
             </p>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="rounded-md border border-[#CBD5E1] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                className="rounded-md border border-[#CBD5D0] bg-white px-4 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
               >
                 {t('app.cancel')}
               </button>

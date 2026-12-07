@@ -1,5 +1,7 @@
+from typing import Literal
+
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -32,6 +34,8 @@ def list_orders(
     status_filter: OrderStatus | None = Query(default=None, alias="status"),
     cargo_category: str | None = None,
     search: str | None = None,
+    sort_by: Literal["id", "status", "revenue", "weight_kg", "volume_m3"] = Query(default="id"),
+    sort_dir: Literal["asc", "desc"] = Query(default="desc"),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
     db: Session = Depends(get_db),
@@ -45,11 +49,33 @@ def list_orders(
         pattern = f"%{search.strip()}%"
         filters.append(or_(Order.customer_name.ilike(pattern), Order.address.ilike(pattern)))
 
+    if sort_by == "status":
+        sort_expr = case(
+            (Order.status == OrderStatus.NEW, 0),
+            (Order.status == OrderStatus.UNALLOCATED, 1),
+            (Order.status == OrderStatus.WAITING_POOL, 2),
+            (Order.status == OrderStatus.ASSIGNED, 3),
+            (Order.status == OrderStatus.IN_TRANSIT, 4),
+            (Order.status == OrderStatus.DELIVERED, 5),
+            (Order.status == OrderStatus.ARCHIVED, 6),
+            else_=7,
+        )
+    elif sort_by == "revenue":
+        sort_expr = Order.revenue
+    elif sort_by == "weight_kg":
+        sort_expr = Order.weight_kg
+    elif sort_by == "volume_m3":
+        sort_expr = Order.volume_m3
+    else:
+        sort_expr = Order.id
+
+    order_clause = sort_expr.asc() if sort_dir == "asc" else sort_expr.desc()
+
     total = db.scalar(select(func.count(Order.id)).where(*filters)) or 0
     stmt = (
         select(Order)
         .where(*filters)
-        .order_by(Order.id.desc())
+        .order_by(order_clause, Order.id.desc())
         .offset((page - 1) * page_size)
         .limit(page_size)
     )

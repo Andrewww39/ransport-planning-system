@@ -22,6 +22,7 @@
     "kg": "кг",
     "m3": "м3",
     "min": "хв",
+    "hour": "год",
     "add": "Додати",
     "create": "Створити",
     "search": "Пошук",
@@ -33,7 +34,10 @@
     "selectAll": "Обрати всі",
     "clear": "Очистити",
     "yes": "Так",
-    "no": "Ні"
+    "no": "Ні",
+    "sortBy": "Сортування",
+    "sortAsc": "За зростанням",
+    "sortDesc": "За спаданням"
   },
   "roles": {
     "admin": "Адміністратор",
@@ -41,6 +45,7 @@
     "driver": "Водій"
   },
   "nav": {
+    "home": "Головна",
     "dashboard": "Дашборд",
     "orders": "Заявки",
     "vehicles": "Автопарк",
@@ -53,6 +58,31 @@
     "driverRoutes": "Мої рейси",
     "profile": "Профіль",
     "logout": "Вийти"
+  },
+  "home": {
+    "title": "Робочий простір",
+    "welcome": "Вітаємо, {{name}}",
+    "subtitle": "Оберіть розділ для роботи з логістикою та маршрутами",
+    "dashboardDesc": "Ключові показники, статуси заявок та фінанси маршрутів",
+    "ordersDesc": "Управління заявками, імпорт та уточнення координат",
+    "vehiclesDesc": "Транспортні засоби, місткість, витрати та імпорт авто",
+    "planningDesc": "Автоматичне формування маршрутів та залучення найму",
+    "routesDesc": "Чернетки, затверджені та активні рейси",
+    "profitabilityDesc": "Аналіз доходів, собівартості, маржі та архів",
+    "adminUsersDesc": "Облікові записи, ролі та блокування доступу",
+    "adminKeysDesc": "Генерація та контроль ключів реєстрації",
+    "adminSettingsDesc": "Тарифи, склад та сумісність вантажів",
+    "driverRoutesDesc": "Активні маршрутні листи та підтвердження доставок",
+    "profileDesc": "Особисті дані та налаштування пароля",
+    "newCount": "Нових: {{count}}",
+    "unallocatedAlert": "Нерозподілених: {{count}}",
+    "availableCount": "Доступно: {{count}}",
+    "readyToPlan": "До планування: {{count}}",
+    "activeCount": "Активних: {{count}}",
+    "minMarginTag": "Поріг маржі: {{pct}}%",
+    "usersCount": "Користувачів: {{count}}",
+    "activeKeysCount": "Активних ключів: {{count}}",
+    "avgMarginTag": "Сер. маржа: {{pct}}%"
   },
   "notifications": {
     "title": "Сповіщення",
@@ -132,7 +162,13 @@
       "completed": "Завершено",
       "cancelled": "Скасовано",
       "archived": "Архів"
-    }
+    },
+    "ordersByStatusTitle": "Розподіл заявок за статусами",
+    "routesFinancialsTitle": "Фінансові показники останніх маршрутів",
+    "chartRevenue": "Дохід",
+    "chartCost": "Собівартість",
+    "chartCount": "Кількість",
+    "noOrdersData": "Немає заявок для відображення"
   },
   "orders": {
     "createBtn": "Створити заявку",
@@ -181,6 +217,11 @@
     "pageCounter": "Сторінка {{page}} з {{pages}}",
     "prevPage": "Попередня",
     "nextPage": "Наступна",
+    "sortDefault": "За замовчуванням",
+    "sortStatus": "За статусом",
+    "sortRevenue": "За доходом",
+    "sortWeight": "За вагою",
+    "sortVolume": "За об'ємом",
     "statuses": {
       "new": "Нова",
       "assigned": "Призначена",
@@ -193,6 +234,20 @@
   },
   "vehicles": {
     "addBtn": "Додати авто",
+    "importBtn": "Імпорт CSV/JSON",
+    "importTitle": "Імпорт транспорту з CSV/JSON",
+    "importFileLabel": "Оберіть файл (.csv або .json)",
+    "importSubmit": "Завантажити та імпортувати",
+    "importing": "Імпорт...",
+    "importSummary": "Підсумок імпорту",
+    "importedCount": "Імпортовано",
+    "failedCount": "Помилок валідації",
+    "validationErrors": "Помилки імпорту",
+    "sortDefault": "За замовчуванням",
+    "sortStatus": "За статусом",
+    "sortWeight": "За вантажопідйомністю",
+    "sortVolume": "За об'ємом",
+    "sortCostPerKm": "За вартістю / км",
     "allStatuses": "Усі статуси",
     "allTypes": "Усі типи",
     "ownType": "Власний",
@@ -276,7 +331,13 @@
     "openRoute": "Відкрити",
     "deleteDraft": "Видалити чернетку",
     "deleteConfirmTitle": "Видалити чернетку маршруту",
-    "deleteConfirmText": "Ви впевнені, що хочете видалити чернетку рейсу #{{id}}? Заявки повернуться в статус «Нова»."
+    "deleteConfirmText": "Ви впевнені, що хочете видалити чернетку рейсу #{{id}}? Заявки повернуться в статус «Нова».",
+    "sortDefault": "За замовчуванням",
+    "sortStatus": "За статусом",
+    "sortDate": "За датою",
+    "sortDistance": "За пробігом",
+    "sortCost": "За собівартістю",
+    "sortMargin": "За рентабельністю"
   },
   "routeDetail": {
     "title": "Деталі маршруту",
@@ -287,6 +348,10 @@
     "popupWindow": "Часове вікно",
     "popupEta": "Орієнтовне прибуття",
     "financialsTitle": "Фінансовий прогноз",
+    "keyMetricsTitle": "Ключові показники маршруту",
+    "distanceLabel": "Пробіг",
+    "durationLabel": "Орієнтовний час",
+    "financialBreakdownTitle": "Детальна розбивка фінансового розрахунку",
     "fuelCost": "Пальне",
     "amortizationCost": "Амортизація",
     "driverCost": "Оплата водія",
@@ -340,7 +405,14 @@
     "olderThanDays": "Старші за (днів)",
     "archiveBtn": "Архівувати",
     "archiving": "Архівація...",
-    "archiveSuccess": "Архівовано рейсів: {{routes}}, заявок: {{orders}}"
+    "archiveSuccess": "Архівовано рейсів: {{routes}}, заявок: {{orders}}",
+    "financeChartTitle": "Дохід, собівартість та прибуток по рейсах",
+    "marginChartTitle": "Рентабельність (%) по рейсах",
+    "chartRevenue": "Дохід",
+    "chartCost": "Собівартість",
+    "chartProfit": "Прибуток",
+    "chartMargin": "Рентабельність",
+    "minThreshold": "Мін. поріг ({{pct}}%)"
   },
   "adminUsers": {
     "title": "Керування користувачами",
@@ -470,6 +542,7 @@
     "File size exceeds 10 MB limit": "Розмір файлу перевищує 10 МБ",
     "File must be UTF-8 encoded": "Файл повинен бути у кодуванні UTF-8",
     "CSV file is empty or missing headers": "CSV-файл порожній або не містить заголовків",
+    "JSON must be a list of vehicles or an object with a 'vehicles' list": "JSON має містити список авто або об'єкт із полем 'vehicles'",
     "No orders available for planning": "Немає заявок для планування",
     "No available vehicles for planning": "Немає доступного транспорту для планування",
     "Route not found": "Маршрут не знайдено",

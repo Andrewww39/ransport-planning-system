@@ -3,8 +3,8 @@ import api, { clearToken, getToken, setToken } from '../api/client';
 
 const AuthContext = createContext(null);
 
-export function getHomePath(role) {
-  return role === 'driver' ? '/driver' : '/dashboard';
+export function getHomePath() {
+  return '/home';
 }
 
 export function AuthProvider({ children }) {

@@ -56,15 +56,15 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
-      <section className="w-full max-w-md bg-white border border-[#E2E8F0] rounded-lg p-6">
+    <main className="min-h-screen bg-[#F8FAF9] flex items-center justify-center p-4">
+      <section className="w-full max-w-md bg-white border border-[#E2E8E5] rounded-lg p-6">
         <div className="flex items-center gap-2.5 mb-6">
-          <div className="p-2 rounded-md bg-[#1E293B] text-white">
+          <div className="p-2 rounded-md bg-[#065F46] text-white">
             <Truck className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-lg font-semibold text-[#0F172A]">{t('auth.forgotTitle')}</h1>
-            <p className="text-xs text-[#64748B]">{t('app.title')}</p>
+            <h1 className="text-lg font-semibold text-[#0F1412]">{t('auth.forgotTitle')}</h1>
+            <p className="text-xs text-[#52605B]">{t('app.title')}</p>
           </div>
         </div>
 
@@ -77,13 +77,13 @@ export default function ForgotPasswordPage() {
 
         {done ? (
           <div className="space-y-4">
-            <div className="flex items-start gap-2 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-3 text-sm text-[#0F172A]">
-              <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-[#1E293B]" />
+            <div className="flex items-start gap-2 rounded-md border border-[#E2E8E5] bg-[#F8FAF9] px-3 py-3 text-sm text-[#0F1412]">
+              <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-[#065F46]" />
               <span>{t('auth.resetSuccess')}</span>
             </div>
             <Link
               to="/login"
-              className="w-full inline-flex items-center justify-center rounded-md bg-[#1E293B] px-4 py-2 text-sm font-medium text-white hover:bg-[#0F172A]"
+              className="w-full inline-flex items-center justify-center rounded-md bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857]"
             >
               {t('auth.backToLogin')}
             </Link>
@@ -91,7 +91,7 @@ export default function ForgotPasswordPage() {
         ) : step === 1 ? (
           <form onSubmit={handleRequestToken} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1">
+              <label className="block text-sm font-medium text-[#0F1412] mb-1">
                 {t('auth.email')}
               </label>
               <input
@@ -100,14 +100,14 @@ export default function ForgotPasswordPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="user@logiflow.ua"
-                className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                className="w-full rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-[#1E293B] px-4 py-2 text-sm font-medium text-white hover:bg-[#0F172A] disabled:opacity-60"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-60"
             >
               <Mail className="h-4 w-4" />
               {submitting ? t('auth.sending') : t('auth.requestReset')}
@@ -116,25 +116,25 @@ export default function ForgotPasswordPage() {
         ) : (
           <div className="space-y-4">
             {demoToken && (
-              <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs text-[#0F172A]">
+              <div className="rounded-md border border-[#E2E8E5] bg-[#F8FAF9] p-3 text-xs text-[#0F1412]">
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="font-medium text-[#64748B]">{t('auth.resetTokenNotice')}</span>
+                  <span className="font-medium text-[#52605B]">{t('auth.resetTokenNotice')}</span>
                   <button
                     type="button"
                     onClick={handleCopyToken}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#1E293B] hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#065F46] hover:underline"
                   >
                     <Copy className="h-3.5 w-3.5" />
                     {copied ? t('app.copied') : t('app.copy')}
                   </button>
                 </div>
-                <p className="font-mono break-all text-[#0F172A]">{demoToken}</p>
+                <p className="font-mono break-all text-[#0F1412]">{demoToken}</p>
               </div>
             )}
 
             <form onSubmit={handleResetPassword} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                <label className="block text-sm font-medium text-[#0F1412] mb-1">
                   {t('auth.resetToken')}
                 </label>
                 <input
@@ -142,12 +142,12 @@ export default function ForgotPasswordPage() {
                   required
                   value={token}
                   onChange={(e) => setToken(e.target.value)}
-                  className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-mono text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                  className="w-full rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm font-mono text-[#0F1412] focus:border-[#065F46] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                <label className="block text-sm font-medium text-[#0F1412] mb-1">
                   {t('auth.newPassword')}
                 </label>
                 <input
@@ -157,15 +157,15 @@ export default function ForgotPasswordPage() {
                   maxLength={64}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                  className="w-full rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
                 />
-                <p className="mt-1 text-xs text-[#64748B]">{t('auth.passwordHint')}</p>
+                <p className="mt-1 text-xs text-[#52605B]">{t('auth.passwordHint')}</p>
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-[#1E293B] px-4 py-2 text-sm font-medium text-white hover:bg-[#0F172A] disabled:opacity-60"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-60"
               >
                 <KeyRound className="h-4 w-4" />
                 {submitting ? t('app.saving') : t('auth.resetPassword')}
@@ -174,8 +174,8 @@ export default function ForgotPasswordPage() {
           </div>
         )}
 
-        <div className="mt-5 pt-4 border-t border-[#E2E8F0] text-center text-sm text-[#64748B]">
-          <Link to="/login" className="font-medium text-[#1E293B] hover:underline">
+        <div className="mt-5 pt-4 border-t border-[#E2E8E5] text-center text-sm text-[#52605B]">
+          <Link to="/login" className="font-medium text-[#065F46] hover:underline">
             {t('auth.backToLogin')}
           </Link>
         </div>

@@ -62,7 +62,7 @@ export default function RouteMap({ depot, stops, geometry, heightClass = 'h-[520
   const depotIcon = useMemo(() => createDepotIcon(), []);
 
   return (
-    <div className={`relative z-0 ${heightClass} w-full rounded-md overflow-hidden border border-[#E2E8F0]`}>
+    <div className={`relative z-0 ${heightClass} w-full rounded-md overflow-hidden border border-[#E2E8E5]`}>
       <MapContainer
         center={depotPos || DEFAULT_CENTER}
         zoom={12}
@@ -74,16 +74,16 @@ export default function RouteMap({ depot, stops, geometry, heightClass = 'h-[520
         {linePositions.length > 1 && (
           <Polyline
             positions={linePositions}
-            pathOptions={{ color: '#1E293B', weight: 4, opacity: 0.85 }}
+            pathOptions={{ color: '#065F46', weight: 4, opacity: 0.85 }}
           />
         )}
 
         {depotPos && (
           <Marker position={depotPos} icon={depotIcon}>
             <Popup>
-              <div className="text-sm text-[#0F172A]">
+              <div className="text-sm text-[#0F1412]">
                 <p className="font-semibold">{t('routeDetail.depotLabel')}</p>
-                <p className="text-xs text-[#64748B] mt-0.5">{depot.address}</p>
+                <p className="text-xs text-[#52605B] mt-0.5">{depot.address}</p>
               </div>
             </Popup>
           </Marker>
@@ -98,11 +98,11 @@ export default function RouteMap({ depot, stops, geometry, heightClass = 'h-[520
               icon={createStopIcon(num, stop.status)}
             >
               <Popup>
-                <div className="text-xs text-[#0F172A] space-y-1 min-w-[180px]">
+                <div className="text-xs text-[#0F1412] space-y-1 min-w-[180px]">
                   <p className="font-semibold text-sm">
                     #{num} {stop.customer_name}
                   </p>
-                <p className="text-[#64748B]">{stop.address}</p>
+                <p className="text-[#52605B]">{stop.address}</p>
                 <p>
                   {t('routeDetail.popupWeight')}: {stop.weight_kg} {t('app.kg')}
                 </p>

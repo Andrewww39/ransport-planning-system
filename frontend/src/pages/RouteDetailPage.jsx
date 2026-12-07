@@ -8,8 +8,10 @@ import {
   ArrowLeft,
   ArrowUp,
   CheckCircle2,
+  Clock,
   GripVertical,
   Loader2,
+  Navigation,
   Save,
   Trash2,
   X,
@@ -18,6 +20,15 @@ import api, { extractApiError } from '../api/client';
 import RouteMap from '../components/RouteMap';
 import { useAuth } from '../context/AuthContext';
 import { fetchDrivers, formatMoney, formatTime } from '../utils/format';
+
+function formatDuration(totalMin, t) {
+  const mins = Math.max(0, Math.round(Number(totalMin || 0)));
+  const hours = Math.floor(mins / 60);
+  const rest = mins % 60;
+  if (hours === 0) return `${rest} ${t('app.min')}`;
+  if (rest === 0) return `${hours} ${t('app.hour')}`;
+  return `${hours} ${t('app.hour')} ${rest} ${t('app.min')}`;
+}
 
 export default function RouteDetailPage() {
   const { id } = useParams();
@@ -193,7 +204,7 @@ export default function RouteDetailPage() {
 
   if (loading) {
     return (
-      <div className="py-12 text-center text-sm text-[#64748B]">
+      <div className="py-12 text-center text-sm text-[#52605B]">
         <Loader2 className="h-5 w-5 animate-spin inline-block mr-2" />
         {t('app.loading')}
       </div>
@@ -205,7 +216,7 @@ export default function RouteDetailPage() {
       <div className="space-y-4">
         <Link
           to="/routes"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1E293B] hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#065F46] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
           {t('routeDetail.backToRoutes')}
@@ -234,18 +245,16 @@ export default function RouteDetailPage() {
         <div className="flex flex-wrap items-center gap-3">
           <Link
             to="/routes"
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#CBD5D0] bg-white px-3 py-1.5 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
           >
-            <ArrowLeft className="h-4 w-4 text-[#64748B]" />
+            <ArrowLeft className="h-4 w-4 text-[#52605B]" />
             {t('app.back')}
           </Link>
-          <h2 className="text-lg font-semibold text-[#0F172A]">
+          <h2 className="text-lg font-semibold text-[#0F1412]">
             {t('routeDetail.routeHeader', { id: route.id })}
           </h2>
-          <span className="text-sm text-[#64748B]">
-            {route.planned_date} · {t(`dashboard.routeStatuses.${route.status}`)} ·{' '}
-            {Number(route.total_distance_km).toFixed(1)} {t('app.km')} ·{' '}
-            {route.estimated_duration_min} {t('app.min')}
+          <span className="inline-flex items-center rounded-md border border-[#E2E8E5] bg-white px-2.5 py-1 text-xs font-medium text-[#0F1412]">
+            {route.planned_date} · {t(`dashboard.routeStatuses.${route.status}`)}
           </span>
         </div>
       </div>
@@ -263,26 +272,61 @@ export default function RouteDetailPage() {
       )}
 
       {notice && (
-        <div className="flex items-center justify-between gap-2 rounded-md border border-[#E2E8F0] bg-white px-4 py-3 text-sm text-[#0F172A]">
+        <div className="flex items-center justify-between gap-2 rounded-md border border-[#059669]/30 bg-[#ECFDF5] px-4 py-3 text-sm text-[#064E3B]">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-[#1E293B]" />
+            <CheckCircle2 className="h-4 w-4 text-[#065F46]" />
             <span>{notice}</span>
           </div>
-          <button type="button" onClick={() => setNotice('')} className="p-0.5 text-[#64748B]">
+          <button type="button" onClick={() => setNotice('')} className="p-0.5 text-[#52605B]">
             <X className="h-4 w-4" />
           </button>
         </div>
       )}
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <div className="xl:col-span-7 bg-white border border-[#E2E8F0] rounded-lg p-3">
-          <RouteMap depot={depot} stops={editableStops} geometry={route.geometry} />
+        <div className="xl:col-span-7 space-y-4">
+          <div className="bg-white border border-[#E2E8E5] rounded-lg p-3">
+            <RouteMap depot={depot} stops={editableStops} geometry={route.geometry} />
+          </div>
+
+          <section className="bg-white border border-[#E2E8E5] rounded-lg p-5 space-y-3">
+            <h3 className="text-base font-semibold text-[#0F1412]">
+              {t('routeDetail.financialBreakdownTitle')}
+            </h3>
+
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2.5 text-sm">
+              <div className="flex justify-between py-1 border-b border-[#E2E8E5]">
+                <dt className="text-[#52605B]">{t('routeDetail.fuelCost')}</dt>
+                <dd className="font-medium text-[#0F1412]">
+                  {formatMoney(fin?.fuel_cost)} {t('app.currency')}
+                </dd>
+              </div>
+              <div className="flex justify-between py-1 border-b border-[#E2E8E5]">
+                <dt className="text-[#52605B]">{t('routeDetail.amortizationCost')}</dt>
+                <dd className="font-medium text-[#0F1412]">
+                  {formatMoney(fin?.amortization_cost)} {t('app.currency')}
+                </dd>
+              </div>
+              <div className="flex justify-between py-1 border-b border-[#E2E8E5]">
+                <dt className="text-[#52605B]">{t('routeDetail.driverCost')}</dt>
+                <dd className="font-medium text-[#0F1412]">
+                  {formatMoney(fin?.driver_cost)} {t('app.currency')}
+                </dd>
+              </div>
+              <div className="flex justify-between py-1 border-b border-[#E2E8E5]">
+                <dt className="text-[#52605B]">{t('routeDetail.revenue')}</dt>
+                <dd className="font-semibold text-[#065F46]">
+                  {formatMoney(fin?.estimated_revenue)} {t('app.currency')}
+                </dd>
+              </div>
+            </dl>
+          </section>
         </div>
 
         <div className="xl:col-span-5 space-y-4">
-          <section className="bg-white border border-[#E2E8F0] rounded-lg p-5 space-y-3">
-            <h3 className="text-base font-semibold text-[#0F172A]">
-              {t('routeDetail.financialsTitle')}
+          <section className="bg-white border border-[#E2E8E5] rounded-lg p-5 space-y-4">
+            <h3 className="text-base font-semibold text-[#0F1412]">
+              {t('routeDetail.keyMetricsTitle')}
             </h3>
 
             {!route.is_profitable && (
@@ -292,71 +336,76 @@ export default function RouteDetailPage() {
               </div>
             )}
 
-            <dl className="space-y-2 text-sm">
-              <div className="flex justify-between text-[#64748B]">
-                <dt>{t('routeDetail.fuelCost')}</dt>
-                <dd className="text-[#0F172A]">
-                  {formatMoney(fin?.fuel_cost)} {t('app.currency')}
-                </dd>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-md border border-[#E2E8E5] bg-[#F8FAF9] p-3.5">
+                <div className="flex items-center gap-1.5 text-xs text-[#52605B]">
+                  <Navigation className="h-3.5 w-3.5 text-[#065F46]" />
+                  <span>{t('routeDetail.distanceLabel')}</span>
+                </div>
+                <p className="mt-1.5 text-2xl font-semibold text-[#0F1412]">
+                  {Number(route.total_distance_km).toFixed(1)}{' '}
+                  <span className="text-sm font-medium text-[#52605B]">{t('app.km')}</span>
+                </p>
               </div>
-              <div className="flex justify-between text-[#64748B]">
-                <dt>{t('routeDetail.amortizationCost')}</dt>
-                <dd className="text-[#0F172A]">
-                  {formatMoney(fin?.amortization_cost)} {t('app.currency')}
-                </dd>
+
+              <div className="rounded-md border border-[#E2E8E5] bg-[#F8FAF9] p-3.5">
+                <div className="flex items-center gap-1.5 text-xs text-[#52605B]">
+                  <Clock className="h-3.5 w-3.5 text-[#065F46]" />
+                  <span>{t('routeDetail.durationLabel')}</span>
+                </div>
+                <p className="mt-1.5 text-2xl font-semibold text-[#0F1412]">
+                  {formatDuration(route.estimated_duration_min, t)}
+                </p>
               </div>
-              <div className="flex justify-between text-[#64748B]">
-                <dt>{t('routeDetail.driverCost')}</dt>
-                <dd className="text-[#0F172A]">
-                  {formatMoney(fin?.driver_cost)} {t('app.currency')}
-                </dd>
-              </div>
-              <div className="flex justify-between pt-2 border-t border-[#E2E8F0] font-medium text-[#0F172A]">
-                <dt>{t('routeDetail.totalCost')}</dt>
-                <dd>
-                  {formatMoney(fin?.estimated_cost)} {t('app.currency')}
-                </dd>
-              </div>
-              <div className="flex justify-between text-[#0F172A]">
-                <dt>{t('routeDetail.revenue')}</dt>
-                <dd>
-                  {formatMoney(fin?.estimated_revenue)} {t('app.currency')}
-                </dd>
-              </div>
-              <div className="flex justify-between font-semibold">
-                <dt className="text-[#0F172A]">{t('routeDetail.netProfit')}</dt>
-                <dd
-                  className={
-                    Number(fin?.estimated_profit || 0) < 0 ? 'text-[#DC2626]' : 'text-[#0F172A]'
-                  }
+            </div>
+
+            <div className="grid grid-cols-3 gap-3 pt-1 border-t border-[#E2E8E5]">
+              <div>
+                <p className="text-xs text-[#52605B]">{t('routeDetail.netProfit')}</p>
+                <p
+                  className={`mt-1 text-base font-semibold ${
+                    Number(fin?.estimated_profit || 0) <= 0 ? 'text-[#DC2626]' : 'text-[#059669]'
+                  }`}
                 >
                   {formatMoney(fin?.estimated_profit)} {t('app.currency')}
-                </dd>
+                </p>
               </div>
-              <div className="flex justify-between font-semibold">
-                <dt className="text-[#0F172A]">{t('routeDetail.margin')}</dt>
-                <dd className={route.is_profitable ? 'text-[#0F172A]' : 'text-[#DC2626]'}>
+
+              <div>
+                <p className="text-xs text-[#52605B]">{t('routeDetail.totalCost')}</p>
+                <p className="mt-1 text-base font-semibold text-[#0F1412]">
+                  {formatMoney(fin?.estimated_cost)} {t('app.currency')}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-xs text-[#52605B]">{t('routeDetail.margin')}</p>
+                <p
+                  className={`mt-1 text-base font-semibold ${
+                    route.is_profitable ? 'text-[#059669]' : 'text-[#DC2626]'
+                  }`}
+                >
                   {Number(route.profit_margin_pct).toFixed(1)}%
-                </dd>
+                </p>
               </div>
-            </dl>
+            </div>
           </section>
 
           {isDraft && (
-            <section className="bg-white border border-[#E2E8F0] rounded-lg p-5 space-y-3.5">
-              <h3 className="text-base font-semibold text-[#0F172A]">
+            <section className="bg-white border border-[#E2E8E5] rounded-lg p-5 space-y-3.5">
+              <h3 className="text-base font-semibold text-[#0F1412]">
                 {t('routeDetail.draftControlsTitle')}
               </h3>
 
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                <label className="block text-sm font-medium text-[#0F1412] mb-1">
                   {t('routeDetail.vehicleLabel')}
                 </label>
                 <select
                   value={route.vehicle_id}
                   disabled={busyAction === 'vehicle'}
                   onChange={(e) => handleVehicleChange(e.target.value)}
-                  className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none disabled:opacity-60"
+                  className="w-full rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none disabled:opacity-60"
                 >
                   {selectableVehicles.map((v) => (
                     <option key={v.id} value={v.id}>
@@ -367,13 +416,13 @@ export default function RouteDetailPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                <label className="block text-sm font-medium text-[#0F1412] mb-1">
                   {t('routeDetail.driverLabel')}
                 </label>
                 <select
                   value={selectedDriverId}
                   onChange={(e) => setSelectedDriverId(e.target.value)}
-                  className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                  className="w-full rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
                 >
                   <option value="">{t('vehicles.noDriver')}</option>
                   {drivers.map((d) => (
@@ -389,7 +438,7 @@ export default function RouteDetailPage() {
                   type="button"
                   disabled={Boolean(busyAction)}
                   onClick={() => handleApprove(false)}
-                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-md bg-[#1E293B] px-4 py-2 text-sm font-medium text-white hover:bg-[#0F172A] disabled:opacity-60"
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-md bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-60"
                 >
                   {busyAction === 'approve' && <Loader2 className="h-4 w-4 animate-spin" />}
                   {busyAction === 'approve'
@@ -409,12 +458,12 @@ export default function RouteDetailPage() {
             </section>
           )}
 
-          <section className="bg-white border border-[#E2E8F0] rounded-lg overflow-hidden">
-            <div className="px-4 py-3 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base font-semibold text-[#0F172A]">
+          <section className="bg-white border border-[#E2E8E5] rounded-lg overflow-hidden">
+            <div className="px-4 py-3 border-b border-[#E2E8E5] flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-base font-semibold text-[#0F1412]">
                 {t('routeDetail.stopsTitle')} ({editableStops.length})
               </h3>
-              <span className="text-xs text-[#64748B]">
+              <span className="text-xs text-[#52605B]">
                 {t('routeDetail.capacityLabel')}: {totalWeight.toFixed(0)}
                 {currentVehicle ? `/${currentVehicle.max_weight_kg}` : ''} {t('app.kg')} ·{' '}
                 {totalVolume.toFixed(1)}
@@ -422,7 +471,7 @@ export default function RouteDetailPage() {
               </span>
             </div>
 
-            <div className="divide-y divide-[#E2E8F0]">
+            <div className="divide-y divide-[#E2E8E5]">
               {editableStops.map((stop, idx) => (
                 <div
                   key={stop.order_id}
@@ -437,21 +486,21 @@ export default function RouteDetailPage() {
                       setDragIndex(null);
                     }
                   }}
-                  className="px-4 py-3 flex items-start justify-between gap-3 hover:bg-[#F8FAFC]"
+                  className="px-4 py-3 flex items-start justify-between gap-3 hover:bg-[#F8FAF9]"
                 >
                   <div className="flex items-start gap-2.5 min-w-0">
                     {isDraft && (
-                      <GripVertical className="h-4 w-4 text-[#64748B] mt-0.5 shrink-0 cursor-grab" />
+                      <GripVertical className="h-4 w-4 text-[#52605B] mt-0.5 shrink-0 cursor-grab" />
                     )}
-                    <span className="inline-flex items-center justify-center h-5 w-5 rounded-full bg-[#1E293B] text-white text-xs font-semibold shrink-0 mt-0.5">
+                    <span className="inline-flex items-center justify-center h-5 w-5 rounded-full bg-[#065F46] text-white text-xs font-semibold shrink-0 mt-0.5">
                       {idx + 1}
                     </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#0F172A] truncate">
+                      <p className="text-sm font-medium text-[#0F1412] truncate">
                         {stop.customer_name}
                       </p>
-                      <p className="text-xs text-[#64748B] truncate">{stop.address}</p>
-                      <p className="text-xs text-[#64748B] mt-0.5">
+                      <p className="text-xs text-[#52605B] truncate">{stop.address}</p>
+                      <p className="text-xs text-[#52605B] mt-0.5">
                         {stop.weight_kg} {t('app.kg')} · {formatTime(stop.time_window_start)}–
                         {formatTime(stop.time_window_end)} · {t('routeDetail.popupEta')}:{' '}
                         {formatTime(stop.estimated_arrival)}
@@ -466,7 +515,7 @@ export default function RouteDetailPage() {
                         disabled={idx === 0}
                         onClick={() => moveStop(idx, idx - 1)}
                         title={t('routeDetail.moveUp')}
-                        className="p-1 rounded border border-[#E2E8F0] text-[#0F172A] hover:bg-white disabled:opacity-40"
+                        className="p-1 rounded border border-[#E2E8E5] text-[#0F1412] hover:bg-white disabled:opacity-40"
                       >
                         <ArrowUp className="h-3.5 w-3.5" />
                       </button>
@@ -475,7 +524,7 @@ export default function RouteDetailPage() {
                         disabled={idx === editableStops.length - 1}
                         onClick={() => moveStop(idx, idx + 1)}
                         title={t('routeDetail.moveDown')}
-                        className="p-1 rounded border border-[#E2E8F0] text-[#0F172A] hover:bg-white disabled:opacity-40"
+                        className="p-1 rounded border border-[#E2E8E5] text-[#0F1412] hover:bg-white disabled:opacity-40"
                       >
                         <ArrowDown className="h-3.5 w-3.5" />
                       </button>
@@ -484,7 +533,7 @@ export default function RouteDetailPage() {
                         disabled={editableStops.length <= 1}
                         onClick={() => removeStop(stop.order_id)}
                         title={t('routeDetail.removeStop')}
-                        className="p-1 rounded border border-[#E2E8F0] text-[#DC2626] hover:bg-[#FEF2F2] disabled:opacity-40"
+                        className="p-1 rounded border border-[#E2E8E5] text-[#DC2626] hover:bg-[#FEF2F2] disabled:opacity-40"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -492,7 +541,7 @@ export default function RouteDetailPage() {
                   ) : (
                     <span
                       className={`text-xs font-medium shrink-0 ${
-                        stop.status === 'failed' ? 'text-[#DC2626]' : 'text-[#64748B]'
+                        stop.status === 'failed' ? 'text-[#DC2626]' : 'text-[#52605B]'
                       }`}
                     >
                       {t(`routeDetail.stopStatuses.${stop.status}`, { defaultValue: stop.status })}
@@ -503,12 +552,12 @@ export default function RouteDetailPage() {
             </div>
 
             {isDraft && (
-              <div className="p-4 border-t border-[#E2E8F0] bg-[#F8FAFC]">
+              <div className="p-4 border-t border-[#E2E8E5] bg-[#F8FAF9]">
                 <button
                   type="button"
                   disabled={!stopsDirty || busyAction === 'stops'}
                   onClick={handleSaveStops}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-[#1E293B] px-4 py-2 text-sm font-medium text-white hover:bg-[#0F172A] disabled:opacity-50"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-50"
                 >
                   <Save className="h-4 w-4" />
                   {busyAction === 'stops'
@@ -522,17 +571,17 @@ export default function RouteDetailPage() {
       </div>
 
       {vipDialogOpen && (
-        <div className="fixed inset-0 z-50 bg-[#0F172A]/40 flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-white border border-[#E2E8F0] rounded-lg p-6">
+        <div className="fixed inset-0 z-50 bg-[#0D1110]/50 flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-white border border-[#E2E8E5] rounded-lg p-6">
             <h2 className="text-base font-semibold text-[#DC2626] mb-2">
               {t('routeDetail.vipDialogTitle')}
             </h2>
-            <p className="text-sm text-[#0F172A] mb-5">{vipMessage}</p>
+            <p className="text-sm text-[#0F1412] mb-5">{vipMessage}</p>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setVipDialogOpen(false)}
-                className="rounded-md border border-[#CBD5E1] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                className="rounded-md border border-[#CBD5D0] bg-white px-4 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
               >
                 {t('app.cancel')}
               </button>
@@ -550,19 +599,19 @@ export default function RouteDetailPage() {
       )}
 
       {deleteDialogOpen && (
-        <div className="fixed inset-0 z-50 bg-[#0F172A]/40 flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-white border border-[#E2E8F0] rounded-lg p-6">
-            <h2 className="text-base font-semibold text-[#0F172A] mb-2">
+        <div className="fixed inset-0 z-50 bg-[#0D1110]/50 flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-white border border-[#E2E8E5] rounded-lg p-6">
+            <h2 className="text-base font-semibold text-[#0F1412] mb-2">
               {t('routes.deleteConfirmTitle')}
             </h2>
-            <p className="text-sm text-[#64748B] mb-5">
+            <p className="text-sm text-[#52605B] mb-5">
               {t('routes.deleteConfirmText', { id: route.id })}
             </p>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setDeleteDialogOpen(false)}
-                className="rounded-md border border-[#CBD5E1] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                className="rounded-md border border-[#CBD5D0] bg-white px-4 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
               >
                 {t('app.cancel')}
               </button>

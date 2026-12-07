@@ -92,21 +92,21 @@ export default function AdminKeysPage() {
         </div>
       )}
 
-      <section className="bg-white border border-[#E2E8F0] rounded-lg p-6">
-        <div className="flex items-center gap-2 mb-4 pb-3 border-b border-[#E2E8F0]">
-          <KeyRound className="h-4 w-4 text-[#64748B]" />
-          <h2 className="text-base font-semibold text-[#0F172A]">{t('adminKeys.generateTitle')}</h2>
+      <section className="bg-white border border-[#E2E8E5] rounded-lg p-6">
+        <div className="flex items-center gap-2 mb-4 pb-3 border-b border-[#E2E8E5]">
+          <KeyRound className="h-4 w-4 text-[#52605B]" />
+          <h2 className="text-base font-semibold text-[#0F1412]">{t('adminKeys.generateTitle')}</h2>
         </div>
 
         <form onSubmit={handleGenerate} className="flex flex-col sm:flex-row sm:items-end gap-4">
           <div className="sm:w-56">
-            <label className="block text-sm font-medium text-[#0F172A] mb-1">
+            <label className="block text-sm font-medium text-[#0F1412] mb-1">
               {t('adminKeys.targetRole')}
             </label>
             <select
               value={targetRole}
               onChange={(e) => setTargetRole(e.target.value)}
-              className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+              className="w-full rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
             >
               <option value="driver">{t('roles.driver')}</option>
               <option value="dispatcher">{t('roles.dispatcher')}</option>
@@ -115,7 +115,7 @@ export default function AdminKeysPage() {
           </div>
 
           <div className="sm:w-48">
-            <label className="block text-sm font-medium text-[#0F172A] mb-1">
+            <label className="block text-sm font-medium text-[#0F1412] mb-1">
               {t('adminKeys.expiresHours')}
             </label>
             <input
@@ -125,14 +125,14 @@ export default function AdminKeysPage() {
               required
               value={expiresHours}
               onChange={(e) => setExpiresHours(e.target.value)}
-              className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+              className="w-full rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={creating}
-            className="inline-flex items-center justify-center gap-2 rounded-md bg-[#1E293B] px-4 py-2 text-sm font-medium text-white hover:bg-[#0F172A] disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-md bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-60"
           >
             <Plus className="h-4 w-4" />
             {t('adminKeys.generateBtn')}
@@ -140,15 +140,15 @@ export default function AdminKeysPage() {
         </form>
 
         {lastKey && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#E2E8E5] bg-[#F8FAF9] px-4 py-2.5 text-sm">
             <div>
-              <span className="text-[#64748B] mr-2">{t('adminKeys.generatedNotice')}</span>
-              <span className="font-mono font-semibold text-[#0F172A]">{lastKey}</span>
+              <span className="text-[#52605B] mr-2">{t('adminKeys.generatedNotice')}</span>
+              <span className="font-mono font-semibold text-[#0F1412]">{lastKey}</span>
             </div>
             <button
               type="button"
               onClick={() => handleCopy(lastKey, 'latest')}
-              className="inline-flex items-center gap-1.5 rounded border border-[#CBD5E1] bg-white px-3 py-1 text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+              className="inline-flex items-center gap-1.5 rounded border border-[#CBD5D0] bg-white px-3 py-1 text-xs font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
             >
               {copiedId === 'latest' ? (
                 <Check className="h-3.5 w-3.5" />
@@ -161,13 +161,13 @@ export default function AdminKeysPage() {
         )}
       </section>
 
-      <section className="bg-white border border-[#E2E8F0] rounded-lg overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#E2E8F0] flex items-center justify-between gap-4">
-          <h2 className="text-base font-semibold text-[#0F172A]">{t('adminKeys.title')}</h2>
+      <section className="bg-white border border-[#E2E8E5] rounded-lg overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#E2E8E5] flex items-center justify-between gap-4">
+          <h2 className="text-base font-semibold text-[#0F1412]">{t('adminKeys.title')}</h2>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-md border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+            className="rounded-md border border-[#CBD5D0] bg-white px-3 py-1.5 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
           >
             <option value="all">{t('adminKeys.allStatuses')}</option>
             <option value="active">{t('adminKeys.statuses.active')}</option>
@@ -178,7 +178,7 @@ export default function AdminKeysPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B]">
+            <thead className="bg-[#F8FAF9] border-b border-[#E2E8E5] text-[#52605B]">
               <tr>
                 <th className="px-4 py-3 font-medium">{t('adminKeys.colKey')}</th>
                 <th className="px-4 py-3 font-medium">{t('adminKeys.colRole')}</th>
@@ -188,31 +188,31 @@ export default function AdminKeysPage() {
                 <th className="px-4 py-3 font-medium text-right">{t('app.actions')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0]">
+            <tbody className="divide-y divide-[#E2E8E5]">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-[#64748B]">
+                  <td colSpan={6} className="px-4 py-8 text-center text-[#52605B]">
                     <Loader2 className="h-5 w-5 animate-spin inline-block mr-2" />
                     {t('app.loading')}
                   </td>
                 </tr>
               ) : keys.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-[#64748B]">
+                  <td colSpan={6} className="px-4 py-8 text-center text-[#52605B]">
                     {t('app.noData')}
                   </td>
                 </tr>
               ) : (
                 keys.map((item) => (
-                  <tr key={item.id} className="hover:bg-[#F8FAFC]">
-                    <td className="px-4 py-3 font-mono font-medium text-[#0F172A]">
+                  <tr key={item.id} className="hover:bg-[#F8FAF9]">
+                    <td className="px-4 py-3 font-mono font-medium text-[#0F1412]">
                       <div className="inline-flex items-center gap-2">
                         <span>{item.key_code}</span>
                         <button
                           type="button"
                           onClick={() => handleCopy(item.key_code, item.id)}
                           title={t('app.copy')}
-                          className="p-1 rounded text-[#64748B] hover:text-[#0F172A]"
+                          className="p-1 rounded text-[#52605B] hover:text-[#0F1412]"
                         >
                           {copiedId === item.id ? (
                             <Check className="h-3.5 w-3.5" />
@@ -222,25 +222,25 @@ export default function AdminKeysPage() {
                         </button>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-[#0F172A]">{t(`roles.${item.target_role}`)}</td>
+                    <td className="px-4 py-3 text-[#0F1412]">{t(`roles.${item.target_role}`)}</td>
                     <td className="px-4 py-3">
                       <span
                         className={`text-sm font-medium ${
-                          item.status === 'expired' ? 'text-[#DC2626]' : 'text-[#0F172A]'
+                          item.status === 'expired' ? 'text-[#DC2626]' : 'text-[#0F1412]'
                         }`}
                       >
                         {t(`adminKeys.statuses.${item.status}`)}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-[#64748B]">{formatDateTime(item.expires_at)}</td>
-                    <td className="px-4 py-3 text-[#64748B]">{formatDateTime(item.created_at)}</td>
+                    <td className="px-4 py-3 text-[#52605B]">{formatDateTime(item.expires_at)}</td>
+                    <td className="px-4 py-3 text-[#52605B]">{formatDateTime(item.created_at)}</td>
                     <td className="px-4 py-3 text-right">
                       {!item.is_used && (
                         <button
                           type="button"
                           onClick={() => handleDelete(item.id)}
                           title={t('app.delete')}
-                          className="p-1.5 rounded border border-[#E2E8F0] text-[#DC2626] hover:bg-[#FEF2F2]"
+                          className="p-1.5 rounded border border-[#E2E8E5] text-[#DC2626] hover:bg-[#FEF2F2]"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>

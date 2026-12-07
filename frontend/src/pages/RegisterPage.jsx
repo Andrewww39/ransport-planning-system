@@ -46,15 +46,15 @@ export default function RegisterPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
-      <section className="w-full max-w-md bg-white border border-[#E2E8F0] rounded-lg p-6">
+    <main className="min-h-screen bg-[#F8FAF9] flex items-center justify-center p-4">
+      <section className="w-full max-w-md bg-white border border-[#E2E8E5] rounded-lg p-6">
         <div className="flex items-center gap-2.5 mb-6">
-          <div className="p-2 rounded-md bg-[#1E293B] text-white">
+          <div className="p-2 rounded-md bg-[#065F46] text-white">
             <Truck className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-lg font-semibold text-[#0F172A]">{t('auth.registerTitle')}</h1>
-            <p className="text-xs text-[#64748B]">{t('app.title')}</p>
+            <h1 className="text-lg font-semibold text-[#0F1412]">{t('auth.registerTitle')}</h1>
+            <p className="text-xs text-[#52605B]">{t('app.title')}</p>
           </div>
         </div>
 
@@ -67,7 +67,7 @@ export default function RegisterPage() {
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
-            <label className="block text-sm font-medium text-[#0F172A] mb-1">
+            <label className="block text-sm font-medium text-[#0F1412] mb-1">
               {t('auth.keyCode')}
             </label>
             <input
@@ -76,12 +76,12 @@ export default function RegisterPage() {
               value={form.key_code}
               onChange={updateField('key_code')}
               placeholder="LOGI-XXXX-XXXX"
-              className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+              className="w-full rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#0F172A] mb-1">
+            <label className="block text-sm font-medium text-[#0F1412] mb-1">
               {t('auth.email')}
             </label>
             <input
@@ -90,12 +90,12 @@ export default function RegisterPage() {
               value={form.email}
               onChange={updateField('email')}
               placeholder="user@logiflow.ua"
-              className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+              className="w-full rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#0F172A] mb-1">
+            <label className="block text-sm font-medium text-[#0F1412] mb-1">
               {t('auth.fullName')}
             </label>
             <input
@@ -104,12 +104,12 @@ export default function RegisterPage() {
               minLength={2}
               value={form.full_name}
               onChange={updateField('full_name')}
-              className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+              className="w-full rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#0F172A] mb-1">
+            <label className="block text-sm font-medium text-[#0F1412] mb-1">
               {t('auth.phone')}
             </label>
             <input
@@ -117,12 +117,12 @@ export default function RegisterPage() {
               value={form.phone}
               onChange={updateField('phone')}
               placeholder="+380671000000"
-              className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+              className="w-full rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#0F172A] mb-1">
+            <label className="block text-sm font-medium text-[#0F1412] mb-1">
               {t('auth.password')}
             </label>
             <input
@@ -132,24 +132,24 @@ export default function RegisterPage() {
               maxLength={64}
               value={form.password}
               onChange={updateField('password')}
-              className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+              className="w-full rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
             />
-            <p className="mt-1 text-xs text-[#64748B]">{t('auth.passwordHint')}</p>
+            <p className="mt-1 text-xs text-[#52605B]">{t('auth.passwordHint')}</p>
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-[#1E293B] px-4 py-2 text-sm font-medium text-white hover:bg-[#0F172A] disabled:opacity-60"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-60"
           >
             <UserPlus className="h-4 w-4" />
             {submitting ? t('auth.creatingAccount') : t('auth.createAccount')}
           </button>
         </form>
 
-        <div className="mt-5 pt-4 border-t border-[#E2E8F0] text-center text-sm text-[#64748B]">
+        <div className="mt-5 pt-4 border-t border-[#E2E8E5] text-center text-sm text-[#52605B]">
           {t('auth.hasAccount')}{' '}
-          <Link to="/login" className="font-medium text-[#1E293B] hover:underline">
+          <Link to="/login" className="font-medium text-[#065F46] hover:underline">
             {t('auth.loginLink')}
           </Link>
         </div>

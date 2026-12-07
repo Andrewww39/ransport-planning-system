@@ -118,7 +118,7 @@ export default function AdminSettingsPage() {
 
   if (loading) {
     return (
-      <div className="py-12 text-center text-sm text-[#64748B]">
+      <div className="py-12 text-center text-sm text-[#52605B]">
         <Loader2 className="h-5 w-5 animate-spin inline-block mr-2" />
         {t('app.loading')}
       </div>
@@ -139,17 +139,17 @@ export default function AdminSettingsPage() {
         </div>
       )}
 
-      <section className="bg-white border border-[#E2E8F0] rounded-lg p-6">
-        <div className="flex items-center gap-2 mb-4 pb-3 border-b border-[#E2E8F0]">
-          <Sliders className="h-4 w-4 text-[#64748B]" />
-          <h2 className="text-base font-semibold text-[#0F172A]">
+      <section className="bg-white border border-[#E2E8E5] rounded-lg p-6">
+        <div className="flex items-center gap-2 mb-4 pb-3 border-b border-[#E2E8E5]">
+          <Sliders className="h-4 w-4 text-[#52605B]" />
+          <h2 className="text-base font-semibold text-[#0F1412]">
             {t('adminSettings.systemSection')}
           </h2>
         </div>
 
         {settingsSaved && (
-          <div className="mb-4 flex items-center gap-2 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-sm text-[#0F172A]">
-            <CheckCircle2 className="h-4 w-4 text-[#1E293B]" />
+          <div className="mb-4 flex items-center gap-2 rounded-md border border-[#E2E8E5] bg-[#F8FAF9] px-3 py-2.5 text-sm text-[#0F1412]">
+            <CheckCircle2 className="h-4 w-4 text-[#065F46]" />
             <span>{t('adminSettings.savedNotice')}</span>
           </div>
         )}
@@ -157,7 +157,7 @@ export default function AdminSettingsPage() {
         <form onSubmit={handleSaveSettings} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1">
+              <label className="block text-sm font-medium text-[#0F1412] mb-1">
                 {t('adminSettings.fuelPrice')}
               </label>
               <input
@@ -169,12 +169,12 @@ export default function AdminSettingsPage() {
                 onChange={(e) =>
                   setSettings((p) => ({ ...p, fuel_price_per_liter: e.target.value }))
                 }
-                className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1">
+              <label className="block text-sm font-medium text-[#0F1412] mb-1">
                 {t('adminSettings.driverRate')}
               </label>
               <input
@@ -186,12 +186,12 @@ export default function AdminSettingsPage() {
                 onChange={(e) =>
                   setSettings((p) => ({ ...p, driver_hourly_rate: e.target.value }))
                 }
-                className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1">
+              <label className="block text-sm font-medium text-[#0F1412] mb-1">
                 {t('adminSettings.minMargin')}
               </label>
               <input
@@ -204,14 +204,14 @@ export default function AdminSettingsPage() {
                 onChange={(e) =>
                   setSettings((p) => ({ ...p, min_profit_margin_pct: e.target.value }))
                 }
-                className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-[#0F172A] mb-1">
+              <label className="block text-sm font-medium text-[#0F1412] mb-1">
                 {t('adminSettings.depotAddress')}
               </label>
               <input
@@ -219,12 +219,12 @@ export default function AdminSettingsPage() {
                 required
                 value={settings.depot_address}
                 onChange={(e) => setSettings((p) => ({ ...p, depot_address: e.target.value }))}
-                className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1">
+              <label className="block text-sm font-medium text-[#0F1412] mb-1">
                 {t('adminSettings.depotLat')}
               </label>
               <input
@@ -235,12 +235,12 @@ export default function AdminSettingsPage() {
                 required
                 value={settings.depot_lat}
                 onChange={(e) => setSettings((p) => ({ ...p, depot_lat: e.target.value }))}
-                className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#0F172A] mb-1">
+              <label className="block text-sm font-medium text-[#0F1412] mb-1">
                 {t('adminSettings.depotLon')}
               </label>
               <input
@@ -251,7 +251,7 @@ export default function AdminSettingsPage() {
                 required
                 value={settings.depot_lon}
                 onChange={(e) => setSettings((p) => ({ ...p, depot_lon: e.target.value }))}
-                className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
               />
             </div>
           </div>
@@ -259,7 +259,7 @@ export default function AdminSettingsPage() {
           <button
             type="submit"
             disabled={savingSettings}
-            className="inline-flex items-center gap-2 rounded-md bg-[#1E293B] px-4 py-2 text-sm font-medium text-white hover:bg-[#0F172A] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-md bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-60"
           >
             <Save className="h-4 w-4" />
             {savingSettings ? t('app.saving') : t('app.save')}
@@ -267,10 +267,10 @@ export default function AdminSettingsPage() {
         </form>
       </section>
 
-      <section className="bg-white border border-[#E2E8F0] rounded-lg p-6">
-        <div className="flex items-center gap-2 mb-4 pb-3 border-b border-[#E2E8F0]">
-          <PackageCheck className="h-4 w-4 text-[#64748B]" />
-          <h2 className="text-base font-semibold text-[#0F172A]">
+      <section className="bg-white border border-[#E2E8E5] rounded-lg p-6">
+        <div className="flex items-center gap-2 mb-4 pb-3 border-b border-[#E2E8E5]">
+          <PackageCheck className="h-4 w-4 text-[#52605B]" />
+          <h2 className="text-base font-semibold text-[#0F1412]">
             {t('adminSettings.compatibilitySection')}
           </h2>
         </div>
@@ -282,7 +282,7 @@ export default function AdminSettingsPage() {
             value={newRule.category_a}
             onChange={(e) => setNewRule((p) => ({ ...p, category_a: e.target.value }))}
             placeholder={t('adminSettings.categoryA')}
-            className="rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+            className="rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
           />
           <input
             type="text"
@@ -290,12 +290,12 @@ export default function AdminSettingsPage() {
             value={newRule.category_b}
             onChange={(e) => setNewRule((p) => ({ ...p, category_b: e.target.value }))}
             placeholder={t('adminSettings.categoryB')}
-            className="rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+            className="rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
           />
           <select
             value={newRule.is_compatible}
             onChange={(e) => setNewRule((p) => ({ ...p, is_compatible: e.target.value }))}
-            className="rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+            className="rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
           >
             <option value="false">{t('adminSettings.incompatible')}</option>
             <option value="true">{t('adminSettings.compatible')}</option>
@@ -303,16 +303,16 @@ export default function AdminSettingsPage() {
           <button
             type="submit"
             disabled={addingRule}
-            className="inline-flex items-center justify-center gap-2 rounded-md bg-[#1E293B] px-4 py-2 text-sm font-medium text-white hover:bg-[#0F172A] disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-md bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-60"
           >
             <Plus className="h-4 w-4" />
             {t('adminSettings.addRule')}
           </button>
         </form>
 
-        <div className="border border-[#E2E8F0] rounded-md overflow-hidden">
+        <div className="border border-[#E2E8E5] rounded-md overflow-hidden">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B]">
+            <thead className="bg-[#F8FAF9] border-b border-[#E2E8E5] text-[#52605B]">
               <tr>
                 <th className="px-4 py-2.5 font-medium">{t('adminSettings.categoryA')}</th>
                 <th className="px-4 py-2.5 font-medium">{t('adminSettings.categoryB')}</th>
@@ -320,22 +320,22 @@ export default function AdminSettingsPage() {
                 <th className="px-4 py-2.5 font-medium text-right">{t('app.actions')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0]">
+            <tbody className="divide-y divide-[#E2E8E5]">
               {rules.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-4 py-6 text-center text-[#64748B]">
+                  <td colSpan={4} className="px-4 py-6 text-center text-[#52605B]">
                     {t('adminSettings.noRules')}
                   </td>
                 </tr>
               ) : (
                 rules.map((rule) => (
-                  <tr key={rule.id} className="hover:bg-[#F8FAFC]">
-                    <td className="px-4 py-2.5 text-[#0F172A]">{rule.category_a}</td>
-                    <td className="px-4 py-2.5 text-[#0F172A]">{rule.category_b}</td>
+                  <tr key={rule.id} className="hover:bg-[#F8FAF9]">
+                    <td className="px-4 py-2.5 text-[#0F1412]">{rule.category_a}</td>
+                    <td className="px-4 py-2.5 text-[#0F1412]">{rule.category_b}</td>
                     <td className="px-4 py-2.5">
                       <span
                         className={`font-medium ${
-                          rule.is_compatible ? 'text-[#0F172A]' : 'text-[#DC2626]'
+                          rule.is_compatible ? 'text-[#0F1412]' : 'text-[#DC2626]'
                         }`}
                       >
                         {rule.is_compatible
@@ -348,7 +348,7 @@ export default function AdminSettingsPage() {
                         type="button"
                         onClick={() => handleDeleteRule(rule.id)}
                         title={t('app.delete')}
-                        className="p-1.5 rounded border border-[#E2E8F0] text-[#DC2626] hover:bg-[#FEF2F2]"
+                        className="p-1.5 rounded border border-[#E2E8E5] text-[#DC2626] hover:bg-[#FEF2F2]"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>

@@ -242,28 +242,28 @@ export default function PlanningPage() {
         </div>
       )}
 
-      <section className="bg-white border border-[#E2E8F0] rounded-lg p-4 flex flex-wrap items-end justify-between gap-4">
+      <section className="bg-white border border-[#E2E8E5] rounded-lg p-4 flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-wrap items-end gap-4">
           <div>
-            <label className="block text-sm font-medium text-[#0F172A] mb-1">
+            <label className="block text-sm font-medium text-[#0F1412] mb-1">
               {t('planning.plannedDate')}
             </label>
             <input
               type="date"
               value={plannedDate}
               onChange={(e) => setPlannedDate(e.target.value)}
-              className="rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+              className="rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#0F172A] mb-1">
+            <label className="block text-sm font-medium text-[#0F1412] mb-1">
               {t('planning.priority')}
             </label>
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value)}
-              className="rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+              className="rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
             >
               <option value="cost">{t('planning.priorities.cost')}</option>
               <option value="distance">{t('planning.priorities.distance')}</option>
@@ -277,16 +277,16 @@ export default function PlanningPage() {
             type="button"
             onClick={loadInputs}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9] disabled:opacity-60"
           >
-            <RefreshCw className={`h-4 w-4 text-[#64748B] ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-4 w-4 text-[#52605B] ${loading ? 'animate-spin' : ''}`} />
             {t('app.refresh')}
           </button>
           <button
             type="button"
             onClick={handleRunPlanning}
             disabled={running || loading}
-            className="inline-flex items-center gap-2 rounded-md bg-[#1E293B] px-4 py-2 text-sm font-medium text-white hover:bg-[#0F172A] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-md bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-60"
           >
             {running ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -299,9 +299,9 @@ export default function PlanningPage() {
       </section>
 
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white border border-[#E2E8F0] rounded-lg overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#E2E8F0] flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-[#0F172A]">
+        <div className="bg-white border border-[#E2E8E5] rounded-lg overflow-hidden">
+          <div className="px-4 py-3 border-b border-[#E2E8E5] flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-[#0F1412]">
               {t('planning.newOrdersTitle')} ({selectedOrderIds.length}/{eligibleNewOrders.length})
             </h2>
             {eligibleNewOrders.length > 0 && (
@@ -314,7 +314,7 @@ export default function PlanningPage() {
                       : eligibleNewOrders.map((o) => o.id)
                   )
                 }
-                className="text-xs font-medium text-[#1E293B] hover:underline"
+                className="text-xs font-medium text-[#065F46] hover:underline"
               >
                 {selectedOrderIds.length === eligibleNewOrders.length
                   ? t('app.clear')
@@ -323,13 +323,13 @@ export default function PlanningPage() {
             )}
           </div>
 
-          <div className="max-h-72 overflow-y-auto divide-y divide-[#E2E8F0]">
+          <div className="max-h-72 overflow-y-auto divide-y divide-[#E2E8E5]">
             {loading ? (
-              <div className="px-4 py-6 text-center text-sm text-[#64748B]">
+              <div className="px-4 py-6 text-center text-sm text-[#52605B]">
                 {t('app.loading')}
               </div>
             ) : newOrders.length === 0 ? (
-              <div className="px-4 py-6 text-center text-sm text-[#64748B]">
+              <div className="px-4 py-6 text-center text-sm text-[#52605B]">
                 {t('planning.noNewOrders')}
               </div>
             ) : (
@@ -339,7 +339,7 @@ export default function PlanningPage() {
                   <label
                     key={o.id}
                     className={`px-4 py-2.5 flex items-start gap-3 text-sm ${
-                      disabled ? 'bg-[#FEF2F2]/50' : 'hover:bg-[#F8FAFC] cursor-pointer'
+                      disabled ? 'bg-[#FEF2F2]/50' : 'hover:bg-[#F8FAF9] cursor-pointer'
                     }`}
                   >
                     <input
@@ -347,18 +347,18 @@ export default function PlanningPage() {
                       disabled={disabled}
                       checked={selectedOrderIds.includes(o.id)}
                       onChange={() => toggleOrder(o.id)}
-                      className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#1E293B] focus:ring-0"
+                      className="mt-0.5 h-4 w-4 rounded border-[#CBD5D0] accent-[#065F46] focus:ring-0"
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-medium text-[#0F172A] truncate">
+                        <span className="font-medium text-[#0F1412] truncate">
                           {o.customer_name}
                         </span>
-                        <span className="text-xs text-[#64748B] shrink-0">
+                        <span className="text-xs text-[#52605B] shrink-0">
                           {o.weight_kg} {t('app.kg')} · {formatMoney(o.revenue)} {t('app.currency')}
                         </span>
                       </div>
-                      <p className="text-xs text-[#64748B] truncate">{o.address}</p>
+                      <p className="text-xs text-[#52605B] truncate">{o.address}</p>
                       {disabled && (
                         <div className="mt-1 flex items-center justify-between gap-2 text-xs text-[#DC2626]">
                           <span className="inline-flex items-center gap-1">
@@ -378,9 +378,9 @@ export default function PlanningPage() {
           </div>
         </div>
 
-        <div className="bg-white border border-[#E2E8F0] rounded-lg overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#E2E8F0] flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-[#0F172A]">
+        <div className="bg-white border border-[#E2E8E5] rounded-lg overflow-hidden">
+          <div className="px-4 py-3 border-b border-[#E2E8E5] flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-[#0F1412]">
               {t('planning.availableVehiclesTitle')} ({selectedVehicleIds.length}/
               {availableVehicles.length})
             </h2>
@@ -394,7 +394,7 @@ export default function PlanningPage() {
                       : availableVehicles.map((v) => v.id)
                   )
                 }
-                className="text-xs font-medium text-[#1E293B] hover:underline"
+                className="text-xs font-medium text-[#065F46] hover:underline"
               >
                 {selectedVehicleIds.length === availableVehicles.length
                   ? t('app.clear')
@@ -403,37 +403,37 @@ export default function PlanningPage() {
             )}
           </div>
 
-          <div className="max-h-72 overflow-y-auto divide-y divide-[#E2E8F0]">
+          <div className="max-h-72 overflow-y-auto divide-y divide-[#E2E8E5]">
             {loading ? (
-              <div className="px-4 py-6 text-center text-sm text-[#64748B]">
+              <div className="px-4 py-6 text-center text-sm text-[#52605B]">
                 {t('app.loading')}
               </div>
             ) : availableVehicles.length === 0 ? (
-              <div className="px-4 py-6 text-center text-sm text-[#64748B]">
+              <div className="px-4 py-6 text-center text-sm text-[#52605B]">
                 {t('planning.noAvailableVehicles')}
               </div>
             ) : (
               availableVehicles.map((v) => (
                 <label
                   key={v.id}
-                  className="px-4 py-2.5 flex items-center gap-3 text-sm hover:bg-[#F8FAFC] cursor-pointer"
+                  className="px-4 py-2.5 flex items-center gap-3 text-sm hover:bg-[#F8FAF9] cursor-pointer"
                 >
                   <input
                     type="checkbox"
                     checked={selectedVehicleIds.includes(v.id)}
                     onChange={() => toggleVehicle(v.id)}
-                    className="h-4 w-4 rounded border-[#CBD5E1] text-[#1E293B] focus:ring-0"
+                    className="h-4 w-4 rounded border-[#CBD5D0] accent-[#065F46] focus:ring-0"
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium text-[#0F172A]">
+                      <span className="font-medium text-[#0F1412]">
                         {v.plate_number} — {v.model_name}
                       </span>
-                      <span className="text-xs text-[#64748B] shrink-0">
+                      <span className="text-xs text-[#52605B] shrink-0">
                         {v.is_external ? t('vehicles.externalType') : t('vehicles.ownType')}
                       </span>
                     </div>
-                    <p className="text-xs text-[#64748B]">
+                    <p className="text-xs text-[#52605B]">
                       {v.max_weight_kg} {t('app.kg')} · {v.max_volume_m3} {t('app.m3')} ·{' '}
                       {formatMoney(v.cost_per_km)} {t('app.currency')}/{t('app.km')}
                     </p>
@@ -446,13 +446,13 @@ export default function PlanningPage() {
       </section>
 
       {hasRun && (
-        <section className="bg-white border border-[#E2E8F0] rounded-lg overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#E2E8F0] flex items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-[#0F172A]">
+        <section className="bg-white border border-[#E2E8E5] rounded-lg overflow-hidden">
+          <div className="px-4 py-3 border-b border-[#E2E8E5] flex items-center justify-between gap-2">
+            <h2 className="text-base font-semibold text-[#0F1412]">
               {t('planning.resultsTitle')}
             </h2>
             {solverStatus && (
-              <span className="text-xs text-[#64748B]">
+              <span className="text-xs text-[#52605B]">
                 {t('planning.solverStatus')}: {solverStatus}
               </span>
             )}
@@ -460,7 +460,7 @@ export default function PlanningPage() {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B]">
+              <thead className="bg-[#F8FAF9] border-b border-[#E2E8E5] text-[#52605B]">
                 <tr>
                   <th className="px-4 py-3 font-medium">{t('routes.colId')}</th>
                   <th className="px-4 py-3 font-medium">{t('dashboard.colVehicle')}</th>
@@ -472,38 +472,38 @@ export default function PlanningPage() {
                   <th className="px-4 py-3 font-medium text-right">{t('app.actions')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
+              <tbody className="divide-y divide-[#E2E8E5]">
                 {planRoutes.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="px-4 py-6 text-center text-[#64748B]">
+                    <td colSpan={8} className="px-4 py-6 text-center text-[#52605B]">
                       {t('planning.noRoutesCreated')}
                     </td>
                   </tr>
                 ) : (
                   planRoutes.map((r) => (
-                    <tr key={r.id} className="hover:bg-[#F8FAFC]">
-                      <td className="px-4 py-3 font-medium text-[#0F172A]">#{r.id}</td>
+                    <tr key={r.id} className="hover:bg-[#F8FAF9]">
+                      <td className="px-4 py-3 font-medium text-[#0F1412]">#{r.id}</td>
                       <td className="px-4 py-3">
-                        <span className="font-medium text-[#0F172A]">{r.plate_number}</span>
-                        <span className="text-xs text-[#64748B] ml-2">
+                        <span className="font-medium text-[#0F1412]">{r.plate_number}</span>
+                        <span className="text-xs text-[#52605B] ml-2">
                           {r.model_name}
                           {r.is_external ? ` (${t('dashboard.externalTag')})` : ''}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-[#0F172A]">{r.stops_count}</td>
-                      <td className="px-4 py-3 text-[#0F172A]">
+                      <td className="px-4 py-3 text-[#0F1412]">{r.stops_count}</td>
+                      <td className="px-4 py-3 text-[#0F1412]">
                         {Number(r.total_distance_km).toFixed(1)} {t('app.km')}
                       </td>
-                      <td className="px-4 py-3 text-[#0F172A]">
+                      <td className="px-4 py-3 text-[#0F1412]">
                         {formatMoney(r.estimated_cost)} {t('app.currency')}
                       </td>
-                      <td className="px-4 py-3 text-[#0F172A]">
+                      <td className="px-4 py-3 text-[#0F1412]">
                         {formatMoney(r.estimated_revenue)} {t('app.currency')}
                       </td>
                       <td className="px-4 py-3">
                         <span
                           className={`font-medium ${
-                            r.is_profitable ? 'text-[#0F172A]' : 'text-[#DC2626]'
+                            r.is_profitable ? 'text-[#0F1412]' : 'text-[#DC2626]'
                           }`}
                         >
                           {Number(r.profit_margin_pct).toFixed(1)}%
@@ -512,7 +512,7 @@ export default function PlanningPage() {
                       <td className="px-4 py-3 text-right">
                         <Link
                           to={`/routes/${r.id}`}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                          className="inline-flex items-center gap-1.5 rounded-md border border-[#CBD5D0] bg-white px-3 py-1.5 text-xs font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
                           {t('app.open')}
@@ -528,9 +528,9 @@ export default function PlanningPage() {
       )}
 
       {unallocatedOrders.length > 0 && (
-        <section className="bg-white border border-[#E2E8F0] rounded-lg overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-base font-semibold text-[#0F172A]">
+        <section className="bg-white border border-[#E2E8E5] rounded-lg overflow-hidden">
+          <div className="px-4 py-3 border-b border-[#E2E8E5] flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-base font-semibold text-[#0F1412]">
               {t('planning.unallocatedTitle')} ({unallocatedOrders.length})
             </h2>
 
@@ -539,15 +539,15 @@ export default function PlanningPage() {
                 <button
                   type="button"
                   onClick={() => handleMoveToWaitPool(selectedUnallocatedIds)}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#CBD5D0] bg-white px-3 py-1.5 text-xs font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
                 >
-                  <Clock className="h-3.5 w-3.5 text-[#64748B]" />
+                  <Clock className="h-3.5 w-3.5 text-[#52605B]" />
                   {t('planning.waitPoolSelected')} ({selectedUnallocatedIds.length})
                 </button>
                 <button
                   type="button"
                   onClick={() => openExternalModal(selectedUnallocatedIds)}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[#1E293B] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#0F172A]"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#065F46] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#047857]"
                 >
                   <Truck className="h-3.5 w-3.5" />
                   {t('planning.assignExternalSelected')} ({selectedUnallocatedIds.length})
@@ -558,7 +558,7 @@ export default function PlanningPage() {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B]">
+              <thead className="bg-[#F8FAF9] border-b border-[#E2E8E5] text-[#52605B]">
                 <tr>
                   <th className="px-4 py-3 w-10">
                     <input
@@ -574,7 +574,7 @@ export default function PlanningPage() {
                             : unallocatedOrders.map((o) => o.id)
                         )
                       }
-                      className="h-4 w-4 rounded border-[#CBD5E1] text-[#1E293B] focus:ring-0"
+                      className="h-4 w-4 rounded border-[#CBD5D0] accent-[#065F46] focus:ring-0"
                     />
                   </th>
                   <th className="px-4 py-3 font-medium">{t('orders.colCustomer')}</th>
@@ -584,23 +584,23 @@ export default function PlanningPage() {
                   <th className="px-4 py-3 font-medium text-right">{t('app.actions')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
+              <tbody className="divide-y divide-[#E2E8E5]">
                 {unallocatedOrders.map((o) => (
-                  <tr key={o.id} className="hover:bg-[#F8FAFC]">
+                  <tr key={o.id} className="hover:bg-[#F8FAF9]">
                     <td className="px-4 py-3">
                       <input
                         type="checkbox"
                         checked={selectedUnallocatedIds.includes(o.id)}
                         onChange={() => toggleUnallocated(o.id)}
-                        className="h-4 w-4 rounded border-[#CBD5E1] text-[#1E293B] focus:ring-0"
+                        className="h-4 w-4 rounded border-[#CBD5D0] accent-[#065F46] focus:ring-0"
                       />
                     </td>
-                    <td className="px-4 py-3 font-medium text-[#0F172A]">{o.customer_name}</td>
-                    <td className="px-4 py-3 text-[#64748B]">{o.address}</td>
-                    <td className="px-4 py-3 text-[#0F172A] whitespace-nowrap">
+                    <td className="px-4 py-3 font-medium text-[#0F1412]">{o.customer_name}</td>
+                    <td className="px-4 py-3 text-[#52605B]">{o.address}</td>
+                    <td className="px-4 py-3 text-[#0F1412] whitespace-nowrap">
                       {o.weight_kg} {t('app.kg')} · {o.volume_m3} {t('app.m3')}
                     </td>
-                    <td className="px-4 py-3 text-[#0F172A] whitespace-nowrap">
+                    <td className="px-4 py-3 text-[#0F1412] whitespace-nowrap">
                       {formatMoney(o.revenue)} {t('app.currency')}
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -608,15 +608,15 @@ export default function PlanningPage() {
                         <button
                           type="button"
                           onClick={() => handleMoveToWaitPool([o.id])}
-                          className="inline-flex items-center gap-1 rounded border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                          className="inline-flex items-center gap-1 rounded border border-[#CBD5D0] bg-white px-2.5 py-1 text-xs font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
                         >
-                          <Clock className="h-3.5 w-3.5 text-[#64748B]" />
+                          <Clock className="h-3.5 w-3.5 text-[#52605B]" />
                           {t('planning.toWaitPool')}
                         </button>
                         <button
                           type="button"
                           onClick={() => openExternalModal([o.id])}
-                          className="inline-flex items-center gap-1 rounded bg-[#1E293B] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#0F172A]"
+                          className="inline-flex items-center gap-1 rounded bg-[#065F46] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#047857]"
                         >
                           <Truck className="h-3.5 w-3.5" />
                           {t('planning.assignExternal')}
@@ -632,22 +632,22 @@ export default function PlanningPage() {
       )}
 
       {externalModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#0F172A]/40 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-white border border-[#E2E8F0] rounded-lg p-6 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-[#0D1110]/50 flex items-center justify-center p-4">
+          <div className="w-full max-w-lg bg-white border border-[#E2E8E5] rounded-lg p-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-base font-semibold text-[#0F172A]">
+              <h2 className="text-base font-semibold text-[#0F1412]">
                 {t('planning.externalModalTitle')}
               </h2>
               <button
                 type="button"
                 onClick={() => setExternalModalOpen(false)}
-                className="p-1 text-[#64748B] hover:text-[#0F172A]"
+                className="p-1 text-[#52605B] hover:text-[#0F1412]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <p className="text-xs text-[#64748B] mb-4">
+            <p className="text-xs text-[#52605B] mb-4">
               {t('planning.selectedOrdersSummary', {
                 count: externalTargetOrders.length,
                 weight: extWeight.toFixed(1),
@@ -656,14 +656,14 @@ export default function PlanningPage() {
               })}
             </p>
 
-            <div className="flex rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-1 mb-4">
+            <div className="flex rounded-md border border-[#E2E8E5] bg-[#F8FAF9] p-1 mb-4">
               <button
                 type="button"
                 onClick={() => setExternalMode('existing')}
                 className={`flex-1 rounded py-1.5 text-xs font-medium ${
                   externalMode === 'existing'
-                    ? 'bg-white text-[#0F172A] border border-[#E2E8F0]'
-                    : 'text-[#64748B]'
+                    ? 'bg-white text-[#0F1412] border border-[#E2E8E5]'
+                    : 'text-[#52605B]'
                 }`}
               >
                 {t('planning.useExistingExternal')}
@@ -673,8 +673,8 @@ export default function PlanningPage() {
                 onClick={() => setExternalMode('new')}
                 className={`flex-1 rounded py-1.5 text-xs font-medium ${
                   externalMode === 'new'
-                    ? 'bg-white text-[#0F172A] border border-[#E2E8F0]'
-                    : 'text-[#64748B]'
+                    ? 'bg-white text-[#0F1412] border border-[#E2E8E5]'
+                    : 'text-[#52605B]'
                 }`}
               >
                 {t('planning.createNewExternal')}
@@ -684,17 +684,17 @@ export default function PlanningPage() {
             <form onSubmit={handleAssignExternal} className="space-y-3.5">
               {externalMode === 'existing' ? (
                 <div>
-                  <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                  <label className="block text-sm font-medium text-[#0F1412] mb-1">
                     {t('planning.selectExternalVehicle')}
                   </label>
                   {availableExternalVehicles.length === 0 ? (
-                    <p className="text-sm text-[#64748B]">{t('planning.noExternalVehicles')}</p>
+                    <p className="text-sm text-[#52605B]">{t('planning.noExternalVehicles')}</p>
                   ) : (
                     <select
                       required
                       value={externalVehicleId}
                       onChange={(e) => setExternalVehicleId(e.target.value)}
-                      className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                      className="w-full rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
                     >
                       {availableExternalVehicles.map((v) => (
                         <option key={v.id} value={v.id}>
@@ -708,7 +708,7 @@ export default function PlanningPage() {
                 <div className="space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                      <label className="block text-sm font-medium text-[#0F1412] mb-1">
                         {t('vehicles.plateNumber')}
                       </label>
                       <input
@@ -719,11 +719,11 @@ export default function PlanningPage() {
                         onChange={(e) =>
                           setNewExternalVehicle((p) => ({ ...p, plate_number: e.target.value }))
                         }
-                        className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                        className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                      <label className="block text-sm font-medium text-[#0F1412] mb-1">
                         {t('vehicles.modelName')}
                       </label>
                       <input
@@ -734,13 +734,13 @@ export default function PlanningPage() {
                         onChange={(e) =>
                           setNewExternalVehicle((p) => ({ ...p, model_name: e.target.value }))
                         }
-                        className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                        className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
                       />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                      <label className="block text-sm font-medium text-[#0F1412] mb-1">
                         {t('vehicles.maxWeightKg')}
                       </label>
                       <input
@@ -752,11 +752,11 @@ export default function PlanningPage() {
                         onChange={(e) =>
                           setNewExternalVehicle((p) => ({ ...p, max_weight_kg: e.target.value }))
                         }
-                        className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                        className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                      <label className="block text-sm font-medium text-[#0F1412] mb-1">
                         {t('vehicles.maxVolumeM3')}
                       </label>
                       <input
@@ -768,13 +768,13 @@ export default function PlanningPage() {
                         onChange={(e) =>
                           setNewExternalVehicle((p) => ({ ...p, max_volume_m3: e.target.value }))
                         }
-                        className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                        className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
                       />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                      <label className="block text-sm font-medium text-[#0F1412] mb-1">
                         {t('vehicles.fuelConsumption')}
                       </label>
                       <input
@@ -789,11 +789,11 @@ export default function PlanningPage() {
                             fuel_consumption_l_100km: e.target.value,
                           }))
                         }
-                        className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                        className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                      <label className="block text-sm font-medium text-[#0F1412] mb-1">
                         {t('vehicles.costPerKm')}
                       </label>
                       <input
@@ -805,7 +805,7 @@ export default function PlanningPage() {
                         onChange={(e) =>
                           setNewExternalVehicle((p) => ({ ...p, cost_per_km: e.target.value }))
                         }
-                        className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                        className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -813,13 +813,13 @@ export default function PlanningPage() {
               )}
 
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                <label className="block text-sm font-medium text-[#0F1412] mb-1">
                   {t('planning.optionalDriver')}
                 </label>
                 <select
                   value={externalDriverId}
                   onChange={(e) => setExternalDriverId(e.target.value)}
-                  className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#1E293B] focus:outline-none"
+                  className="w-full rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
                 >
                   <option value="">{t('vehicles.noDriver')}</option>
                   {drivers.map((d) => (
@@ -834,7 +834,7 @@ export default function PlanningPage() {
                 <button
                   type="button"
                   onClick={() => setExternalModalOpen(false)}
-                  className="rounded-md border border-[#CBD5E1] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                  className="rounded-md border border-[#CBD5D0] bg-white px-4 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
                 >
                   {t('app.cancel')}
                 </button>
@@ -844,7 +844,7 @@ export default function PlanningPage() {
                     assigningExternal ||
                     (externalMode === 'existing' && !externalVehicleId)
                   }
-                  className="rounded-md bg-[#1E293B] px-4 py-2 text-sm font-medium text-white hover:bg-[#0F172A] disabled:opacity-50"
+                  className="rounded-md bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-50"
                 >
                   {assigningExternal ? t('app.saving') : t('planning.createExternalRoute')}
                 </button>

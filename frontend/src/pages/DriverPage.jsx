@@ -317,20 +317,20 @@ export default function DriverPage() {
   return (
     <div className="max-w-2xl mx-auto space-y-4 pb-8">
       {wsBanner && (
-        <div className="bg-white border border-[#1E293B] rounded-lg p-3.5 flex items-start justify-between gap-3">
+        <div className="bg-white border border-[#065F46] rounded-lg p-3.5 flex items-start justify-between gap-3">
           <div className="flex items-start gap-2.5">
-            <Bell className="h-5 w-5 text-[#1E293B] shrink-0 mt-0.5" />
+            <Bell className="h-5 w-5 text-[#065F46] shrink-0 mt-0.5" />
             <div className="text-sm">
-              <p className="font-semibold text-[#0F172A]">{wsBanner.title}</p>
+              <p className="font-semibold text-[#0F1412]">{wsBanner.title}</p>
               {wsBanner.message && (
-                <p className="text-[#64748B] mt-0.5">{wsBanner.message}</p>
+                <p className="text-[#52605B] mt-0.5">{wsBanner.message}</p>
               )}
             </div>
           </div>
           <button
             type="button"
             onClick={() => setWsBanner(null)}
-            className="p-2 text-[#64748B] hover:text-[#0F172A]"
+            className="p-2 text-[#52605B] hover:text-[#0F1412]"
             aria-label={t('app.close')}
           >
             <X className="h-4 w-4" />
@@ -340,16 +340,16 @@ export default function DriverPage() {
 
       <div
         className={`rounded-lg border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 bg-white ${
-          !isOnline ? 'border-[#FECACA]' : 'border-[#E2E8F0]'
+          !isOnline ? 'border-[#FECACA]' : 'border-[#E2E8E5]'
         }`}
       >
         <div className="flex items-center gap-2 text-sm">
           {isOnline ? (
-            <Wifi className="h-4 w-4 text-[#1E293B] shrink-0" />
+            <Wifi className="h-4 w-4 text-[#065F46] shrink-0" />
           ) : (
             <WifiOff className="h-4 w-4 text-[#DC2626] shrink-0" />
           )}
-          <span className={!isOnline ? 'text-[#DC2626] font-medium' : 'text-[#0F172A]'}>
+          <span className={!isOnline ? 'text-[#DC2626] font-medium' : 'text-[#0F1412]'}>
             {networkText}
           </span>
         </div>
@@ -358,10 +358,10 @@ export default function DriverPage() {
           type="button"
           disabled={syncing || loading || (!isOnline && pendingCount > 0)}
           onClick={pendingCount > 0 ? handleSync : loadRoutes}
-          className="min-h-[44px] inline-flex items-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-3.5 py-2 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-50"
+          className="min-h-[44px] inline-flex items-center gap-2 rounded-md border border-[#CBD5D0] bg-white px-3.5 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9] disabled:opacity-50"
         >
           <RefreshCw
-            className={`h-4 w-4 text-[#64748B] ${syncing || loading ? 'animate-spin' : ''}`}
+            className={`h-4 w-4 text-[#52605B] ${syncing || loading ? 'animate-spin' : ''}`}
           />
           <span>
             {syncing
@@ -386,12 +386,12 @@ export default function DriverPage() {
       )}
 
       {notice && (
-        <div className="flex items-center justify-between gap-2 rounded-md border border-[#E2E8F0] bg-white px-4 py-3 text-sm text-[#0F172A]">
+        <div className="flex items-center justify-between gap-2 rounded-md border border-[#E2E8E5] bg-white px-4 py-3 text-sm text-[#0F1412]">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-[#1E293B] shrink-0" />
+            <CheckCircle2 className="h-4 w-4 text-[#065F46] shrink-0" />
             <span>{notice}</span>
           </div>
-          <button type="button" onClick={() => setNotice('')} className="p-1.5 text-[#64748B]">
+          <button type="button" onClick={() => setNotice('')} className="p-1.5 text-[#52605B]">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -399,14 +399,14 @@ export default function DriverPage() {
 
       {!selectedRoute ? (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-1 rounded-lg border border-[#E2E8F0] bg-white p-1">
+          <div className="grid grid-cols-2 gap-1 rounded-lg border border-[#E2E8E5] bg-white p-1">
             <button
               type="button"
               onClick={() => setFeedTab('active')}
               className={`min-h-[44px] rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                 feedTab === 'active'
-                  ? 'bg-[#1E293B] text-white'
-                  : 'text-[#64748B] hover:text-[#0F172A]'
+                  ? 'bg-[#065F46] text-white'
+                  : 'text-[#52605B] hover:text-[#0F1412]'
               }`}
             >
               {t('driver.tabActive')} ({activeRoutes.length})
@@ -416,8 +416,8 @@ export default function DriverPage() {
               onClick={() => setFeedTab('completed')}
               className={`min-h-[44px] rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                 feedTab === 'completed'
-                  ? 'bg-[#1E293B] text-white'
-                  : 'text-[#64748B] hover:text-[#0F172A]'
+                  ? 'bg-[#065F46] text-white'
+                  : 'text-[#52605B] hover:text-[#0F1412]'
               }`}
             >
               {t('driver.tabCompleted')} ({completedRoutes.length})
@@ -425,12 +425,12 @@ export default function DriverPage() {
           </div>
 
           {loading && routes.length === 0 ? (
-            <div className="bg-white border border-[#E2E8F0] rounded-lg py-10 text-center text-sm text-[#64748B]">
+            <div className="bg-white border border-[#E2E8E5] rounded-lg py-10 text-center text-sm text-[#52605B]">
               <Loader2 className="h-5 w-5 animate-spin inline-block mr-2" />
               {t('app.loading')}
             </div>
           ) : displayedRoutes.length === 0 ? (
-            <div className="bg-white border border-[#E2E8F0] rounded-lg py-10 text-center text-sm text-[#64748B]">
+            <div className="bg-white border border-[#E2E8E5] rounded-lg py-10 text-center text-sm text-[#52605B]">
               {feedTab === 'active'
                 ? t('driver.noActiveRoutes')
                 : t('driver.noCompletedRoutes')}
@@ -446,31 +446,31 @@ export default function DriverPage() {
                 return (
                   <article
                     key={route.id}
-                    className="bg-white border border-[#E2E8F0] rounded-lg p-4 space-y-3"
+                    className="bg-white border border-[#E2E8E5] rounded-lg p-4 space-y-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h2 className="text-base font-semibold text-[#0F172A]">
+                        <h2 className="text-base font-semibold text-[#0F1412]">
                           {t('driver.routeCardTitle', { id: route.id })}
                         </h2>
-                        <p className="text-sm text-[#64748B] mt-0.5">{route.planned_date}</p>
+                        <p className="text-sm text-[#52605B] mt-0.5">{route.planned_date}</p>
                       </div>
-                      <span className="text-xs font-medium text-[#0F172A] px-2.5 py-1 rounded border border-[#E2E8F0] bg-[#F8FAFC]">
+                      <span className="text-xs font-medium text-[#0F1412] px-2.5 py-1 rounded border border-[#E2E8E5] bg-[#F8FAF9]">
                         {t(`dashboard.routeStatuses.${route.status}`, {
                           defaultValue: route.status,
                         })}
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 text-sm text-[#0F172A]">
+                    <div className="grid grid-cols-2 gap-2 text-sm text-[#0F1412]">
                       <div className="flex items-center gap-2 min-w-0">
-                        <Truck className="h-4 w-4 text-[#64748B] shrink-0" />
+                        <Truck className="h-4 w-4 text-[#52605B] shrink-0" />
                         <span className="truncate">
                           {route.plate_number} · {route.model_name}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4 text-[#64748B] shrink-0" />
+                        <MapPin className="h-4 w-4 text-[#52605B] shrink-0" />
                         <span>
                           {Number(route.total_distance_km).toFixed(1)} {t('app.km')} ·{' '}
                           {t('driver.stopsProgress', { done: doneStops, total: totalStops })}
@@ -483,7 +483,7 @@ export default function DriverPage() {
                         type="button"
                         disabled={busyId === `route-${route.id}`}
                         onClick={() => handleConfirmRoute(route.id)}
-                        className="w-full min-h-[44px] rounded-md bg-[#1E293B] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#0F172A] disabled:opacity-60 flex items-center justify-center gap-2"
+                        className="w-full min-h-[44px] rounded-md bg-[#065F46] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-60 flex items-center justify-center gap-2"
                       >
                         {busyId === `route-${route.id}` && (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -499,7 +499,7 @@ export default function DriverPage() {
                           setSelectedRouteId(route.id);
                           setDetailTab('stops');
                         }}
-                        className="w-full min-h-[44px] rounded-md border border-[#CBD5E1] bg-white px-4 py-2.5 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                        className="w-full min-h-[44px] rounded-md border border-[#CBD5D0] bg-white px-4 py-2.5 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
                       >
                         {route.status === 'in_progress'
                           ? t('driver.openSheet')
@@ -514,7 +514,7 @@ export default function DriverPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="bg-white border border-[#E2E8F0] rounded-lg p-4 space-y-3">
+          <div className="bg-white border border-[#E2E8E5] rounded-lg p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <button
                 type="button"
@@ -522,13 +522,13 @@ export default function DriverPage() {
                   setSelectedRouteId(null);
                   setExpandedStopId(null);
                 }}
-                className="min-h-[44px] inline-flex items-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                className="min-h-[44px] inline-flex items-center gap-2 rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
               >
-                <ArrowLeft className="h-4 w-4 text-[#64748B]" />
+                <ArrowLeft className="h-4 w-4 text-[#52605B]" />
                 {t('driver.backToList')}
               </button>
 
-              <span className="text-xs font-medium text-[#0F172A] px-2.5 py-1 rounded border border-[#E2E8F0] bg-[#F8FAFC]">
+              <span className="text-xs font-medium text-[#0F1412] px-2.5 py-1 rounded border border-[#E2E8E5] bg-[#F8FAF9]">
                 {t(`dashboard.routeStatuses.${selectedRoute.status}`, {
                   defaultValue: selectedRoute.status,
                 })}
@@ -536,24 +536,24 @@ export default function DriverPage() {
             </div>
 
             <div>
-              <h2 className="text-base font-semibold text-[#0F172A]">
+              <h2 className="text-base font-semibold text-[#0F1412]">
                 {t('driver.routeCardTitle', { id: selectedRoute.id })} · {selectedRoute.plate_number}
               </h2>
-              <p className="text-sm text-[#64748B] mt-0.5">
+              <p className="text-sm text-[#52605B] mt-0.5">
                 {selectedRoute.planned_date} · {Number(selectedRoute.total_distance_km).toFixed(1)}{' '}
                 {t('app.km')} · {selectedRoute.model_name}
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-1 rounded-lg border border-[#E2E8F0] bg-white p-1">
+          <div className="grid grid-cols-2 gap-1 rounded-lg border border-[#E2E8E5] bg-white p-1">
             <button
               type="button"
               onClick={() => setDetailTab('stops')}
               className={`min-h-[44px] rounded-md px-3 py-2 text-sm font-medium inline-flex items-center justify-center gap-2 ${
                 detailTab === 'stops'
-                  ? 'bg-[#1E293B] text-white'
-                  : 'text-[#64748B] hover:text-[#0F172A]'
+                  ? 'bg-[#065F46] text-white'
+                  : 'text-[#52605B] hover:text-[#0F1412]'
               }`}
             >
               <List className="h-4 w-4" />
@@ -564,8 +564,8 @@ export default function DriverPage() {
               onClick={() => setDetailTab('map')}
               className={`min-h-[44px] rounded-md px-3 py-2 text-sm font-medium inline-flex items-center justify-center gap-2 ${
                 detailTab === 'map'
-                  ? 'bg-[#1E293B] text-white'
-                  : 'text-[#64748B] hover:text-[#0F172A]'
+                  ? 'bg-[#065F46] text-white'
+                  : 'text-[#52605B] hover:text-[#0F1412]'
               }`}
             >
               <MapIcon className="h-4 w-4" />
@@ -574,7 +574,7 @@ export default function DriverPage() {
           </div>
 
           {detailTab === 'map' ? (
-            <div className="bg-white border border-[#E2E8F0] rounded-lg p-2">
+            <div className="bg-white border border-[#E2E8E5] rounded-lg p-2">
               <RouteMap
                 depot={depotForMap}
                 stops={selectedRoute.stops}
@@ -597,7 +597,7 @@ export default function DriverPage() {
                   <article
                     key={stop.id}
                     className={`bg-white border rounded-lg p-4 space-y-3 ${
-                      isCurrent ? 'border-[#1E293B]' : 'border-[#E2E8F0]'
+                      isCurrent ? 'border-[#065F46]' : 'border-[#E2E8E5]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -607,18 +607,18 @@ export default function DriverPage() {
                             stop.status === 'failed'
                               ? 'bg-[#DC2626]'
                               : stop.status === 'delivered'
-                              ? 'bg-[#64748B]'
-                              : 'bg-[#1E293B]'
+                              ? 'bg-[#52605B]'
+                              : 'bg-[#065F46]'
                           }`}
                         >
                           {stop.sequence_number}
                         </span>
                         <div className="min-w-0">
-                          <h3 className="text-base font-semibold text-[#0F172A]">
+                          <h3 className="text-base font-semibold text-[#0F1412]">
                             {stop.customer_name}
                           </h3>
                           {isCurrent && (
-                            <span className="text-xs font-medium text-[#1E293B]">
+                            <span className="text-xs font-medium text-[#065F46]">
                               {t('driver.currentStop')}
                             </span>
                           )}
@@ -627,7 +627,7 @@ export default function DriverPage() {
 
                       <span
                         className={`text-xs font-medium shrink-0 ${
-                          stop.status === 'failed' ? 'text-[#DC2626]' : 'text-[#64748B]'
+                          stop.status === 'failed' ? 'text-[#DC2626]' : 'text-[#52605B]'
                         }`}
                       >
                         {t(`routeDetail.stopStatuses.${stop.status}`, {
@@ -636,12 +636,12 @@ export default function DriverPage() {
                       </span>
                     </div>
 
-                    <div className="space-y-1.5 text-sm text-[#0F172A]">
+                    <div className="space-y-1.5 text-sm text-[#0F1412]">
                       <div className="flex items-start gap-2">
-                        <MapPin className="h-4 w-4 text-[#64748B] shrink-0 mt-0.5" />
+                        <MapPin className="h-4 w-4 text-[#52605B] shrink-0 mt-0.5" />
                         <span>{stop.address}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-[#64748B]">
+                      <div className="flex items-center gap-2 text-[#52605B]">
                         <Clock className="h-4 w-4 shrink-0" />
                         <span>
                           {t('driver.windowLabel')}: {formatTime(stop.time_window_start)} –{' '}
@@ -649,7 +649,7 @@ export default function DriverPage() {
                           {formatTime(stop.estimated_arrival)}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2 text-[#64748B]">
+                      <div className="flex items-center gap-2 text-[#52605B]">
                         <Package className="h-4 w-4 shrink-0" />
                         <span>
                           {t('driver.cargoLabel')}: {stop.cargo_category} · {stop.weight_kg}{' '}
@@ -664,7 +664,7 @@ export default function DriverPage() {
                           type="button"
                           disabled={busyId === `stop-${stop.id}`}
                           onClick={() => handleUpdateStop(stop, 'delivered')}
-                          className="min-h-[44px] w-full rounded-md bg-[#1E293B] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#0F172A] disabled:opacity-60 inline-flex items-center justify-center gap-2"
+                          className="min-h-[44px] w-full rounded-md bg-[#065F46] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-60 inline-flex items-center justify-center gap-2"
                         >
                           <CheckCircle2 className="h-4 w-4" />
                           {t('driver.deliverBtn')}
@@ -688,7 +688,7 @@ export default function DriverPage() {
                         <button
                           type="button"
                           onClick={() => setExpandedStopId(stop.id)}
-                          className="min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                          className="min-h-[44px] w-full rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
                         >
                           {t('driver.showActions')}
                         </button>
@@ -702,19 +702,19 @@ export default function DriverPage() {
       )}
 
       {failTarget && (
-        <div className="fixed inset-0 z-50 bg-[#0F172A]/40 flex items-center justify-center p-4">
-          <div className="w-full max-w-sm bg-white border border-[#E2E8F0] rounded-lg p-5 space-y-4">
-            <h2 className="text-base font-semibold text-[#0F172A]">
+        <div className="fixed inset-0 z-50 bg-[#0D1110]/50 flex items-center justify-center p-4">
+          <div className="w-full max-w-sm bg-white border border-[#E2E8E5] rounded-lg p-5 space-y-4">
+            <h2 className="text-base font-semibold text-[#0F1412]">
               {t('driver.failConfirmTitle')}
             </h2>
-            <p className="text-sm text-[#64748B]">
+            <p className="text-sm text-[#52605B]">
               {t('driver.failConfirmText', { name: failTarget.customer_name })}
             </p>
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => setFailTarget(null)}
-                className="min-h-[44px] rounded-md border border-[#CBD5E1] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                className="min-h-[44px] rounded-md border border-[#CBD5D0] bg-white px-4 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
               >
                 {t('app.cancel')}
               </button>

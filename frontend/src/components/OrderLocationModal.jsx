@@ -52,21 +52,21 @@ export default function OrderLocationModal({ order, depotCenter, onClose, onSave
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0F172A]/40 flex items-center justify-center p-4">
-      <div className="w-full max-w-3xl bg-white border border-[#E2E8F0] rounded-lg p-5 space-y-4">
+    <div className="fixed inset-0 z-50 bg-[#0D1110]/50 flex items-center justify-center p-4">
+      <div className="w-full max-w-3xl bg-white border border-[#E2E8E5] rounded-lg p-5 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-[#0F172A]">
+            <h2 className="text-base font-semibold text-[#0F1412]">
               {t('orders.locationModalTitle')}
             </h2>
-            <p className="text-sm text-[#64748B] mt-0.5">
+            <p className="text-sm text-[#52605B] mt-0.5">
               {order.customer_name} — {order.address}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 text-[#64748B] hover:text-[#0F172A]"
+            className="p-1 text-[#52605B] hover:text-[#0F1412]"
             aria-label={t('app.close')}
           >
             <X className="h-4 w-4" />
@@ -80,7 +80,7 @@ export default function OrderLocationModal({ order, depotCenter, onClose, onSave
           </div>
         )}
 
-        <div className="relative z-0 h-[420px] w-full rounded-md overflow-hidden border border-[#E2E8F0]">
+        <div className="relative z-0 h-[420px] w-full rounded-md overflow-hidden border border-[#E2E8E5]">
           <MapContainer
             center={initialCenter}
             zoom={hasInitial ? 14 : 11}
@@ -93,14 +93,14 @@ export default function OrderLocationModal({ order, depotCenter, onClose, onSave
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div className="flex items-center gap-2 text-sm text-[#0F172A]">
-            <MapPin className="h-4 w-4 text-[#64748B]" />
+          <div className="flex items-center gap-2 text-sm text-[#0F1412]">
+            <MapPin className="h-4 w-4 text-[#065F46]" />
             {coords ? (
               <span>
                 {t('orders.selectedCoords')}: {coords[0].toFixed(6)}, {coords[1].toFixed(6)}
               </span>
             ) : (
-              <span className="text-[#64748B]">{t('orders.clickMapHint')}</span>
+              <span className="text-[#52605B]">{t('orders.clickMapHint')}</span>
             )}
           </div>
 
@@ -108,7 +108,7 @@ export default function OrderLocationModal({ order, depotCenter, onClose, onSave
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md border border-[#CBD5E1] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+              className="rounded-md border border-[#CBD5D0] bg-white px-4 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
             >
               {t('app.cancel')}
             </button>
@@ -116,7 +116,7 @@ export default function OrderLocationModal({ order, depotCenter, onClose, onSave
               type="button"
               disabled={!coords || saving}
               onClick={handleSave}
-              className="rounded-md bg-[#1E293B] px-4 py-2 text-sm font-medium text-white hover:bg-[#0F172A] disabled:opacity-50"
+              className="rounded-md bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-50"
             >
               {saving ? t('app.saving') : t('app.save')}
             </button>

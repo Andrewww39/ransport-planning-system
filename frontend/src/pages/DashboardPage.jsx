@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   AlertCircle,
@@ -11,21 +10,26 @@ import {
   Route as RouteIcon,
   TrendingUp,
   Truck,
-  Upload,
 } from 'lucide-react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import api, { extractApiError } from '../api/client';
-
-function formatMoney(val) {
-  return Number(val || 0).toLocaleString('uk-UA', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  });
-}
+import { formatMoney } from '../utils/format';
 
 export default function DashboardPage() {
   const { t } = useTranslation();
   const [kpi, setKpi] = useState(null);
   const [routes, setRoutes] = useState([]);
+  const [minMargin, setMinMargin] = useState(15);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -33,12 +37,16 @@ export default function DashboardPage() {
     setLoading(true);
     setError('');
     try {
-      const [kpiRes, routesRes] = await Promise.all([
+      const [kpiRes, routesRes, settingsRes] = await Promise.all([
         api.get('/analytics/kpi'),
         api.get('/routing/routes'),
+        api.get('/analytics/settings').catch(() => null),
       ]);
       setKpi(kpiRes.data);
       setRoutes(Array.isArray(routesRes.data) ? routesRes.data : []);
+      if (settingsRes?.data?.min_profit_margin_pct != null) {
+        setMinMargin(Number(settingsRes.data.min_profit_margin_pct));
+      }
     } catch (err) {
       setError(extractApiError(err, t));
     } finally {
@@ -50,66 +58,95 @@ export default function DashboardPage() {
     loadDashboard();
   }, [loadDashboard]);
 
+  const unallocatedCount = Number(kpi?.unallocated_orders ?? 0);
+  const avgMargin = Number(kpi?.avg_profit_margin_pct ?? 0);
+  const plannedProfit = Number(kpi?.total_planned_profit ?? 0);
+
   const cards = [
     {
       label: t('dashboard.newOrders'),
       value: kpi?.new_orders ?? 0,
       icon: Package,
+      valueClass: 'text-[#0F1412]',
     },
     {
       label: t('dashboard.unallocatedOrders'),
-      value: kpi?.unallocated_orders ?? 0,
+      value: unallocatedCount,
       icon: AlertTriangle,
+      valueClass: unallocatedCount === 0 ? 'text-[#059669]' : 'text-[#DC2626]',
     },
     {
       label: t('dashboard.activeRoutes'),
       value: kpi?.active_routes ?? 0,
       icon: RouteIcon,
+      valueClass: 'text-[#0F1412]',
     },
     {
       label: t('dashboard.availableVehicles'),
       value: kpi?.available_vehicles ?? 0,
       icon: Truck,
+      valueClass: 'text-[#0F1412]',
     },
     {
       label: t('dashboard.avgMargin'),
-      value: `${Number(kpi?.avg_profit_margin_pct ?? 0).toFixed(1)}%`,
+      value: `${avgMargin.toFixed(1)}%`,
       icon: Percent,
+      valueClass: avgMargin >= minMargin ? 'text-[#059669]' : 'text-[#DC2626]',
     },
     {
       label: t('dashboard.plannedProfit'),
-      value: `${formatMoney(kpi?.total_planned_profit)} ${t('app.currency')}`,
+      value: `${formatMoney(plannedProfit)} ${t('app.currency')}`,
       icon: TrendingUp,
+      valueClass: plannedProfit > 0 ? 'text-[#059669]' : 'text-[#DC2626]',
     },
   ];
 
+  const orderStatusData = useMemo(() => {
+    if (!kpi) return [];
+    return [
+      { name: t('orders.statuses.new'), count: Number(kpi.new_orders ?? 0), fill: '#065F46' },
+      { name: t('orders.statuses.assigned'), count: Number(kpi.assigned_orders ?? 0), fill: '#059669' },
+      {
+        name: t('orders.statuses.unallocated'),
+        count: Number(kpi.unallocated_orders ?? 0),
+        fill: '#DC2626',
+      },
+      {
+        name: t('orders.statuses.in_transit'),
+        count: Number(kpi.in_transit_orders ?? 0),
+        fill: '#0D1110',
+      },
+      {
+        name: t('orders.statuses.delivered'),
+        count: Number(kpi.delivered_orders ?? 0),
+        fill: '#52605B',
+      },
+    ];
+  }, [kpi, t]);
+
+  const hasOrderCounts = orderStatusData.some((item) => item.count > 0);
+
+  const routeFinanceData = useMemo(() => {
+    return routes
+      .slice(0, 10)
+      .reverse()
+      .map((r) => ({
+        name: `#${r.id}`,
+        revenue: Number(r.estimated_revenue || 0),
+        cost: Number(r.estimated_cost || 0),
+      }));
+  }, [routes]);
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Link
-            to="/orders"
-            className="inline-flex items-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
-          >
-            <Upload className="h-4 w-4 text-[#64748B]" />
-            {t('dashboard.importOrders')}
-          </Link>
-          <Link
-            to="/planning"
-            className="inline-flex items-center gap-2 rounded-md bg-[#1E293B] px-4 py-2 text-sm font-medium text-white hover:bg-[#0F172A]"
-          >
-            <RouteIcon className="h-4 w-4" />
-            {t('dashboard.runPlanning')}
-          </Link>
-        </div>
-
+      <div className="flex justify-end">
         <button
           type="button"
           onClick={loadDashboard}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9] disabled:opacity-60"
         >
-          <RefreshCw className={`h-4 w-4 text-[#64748B] ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`h-4 w-4 text-[#52605B] ${loading ? 'animate-spin' : ''}`} />
           {t('app.refresh')}
         </button>
       </div>
@@ -127,13 +164,13 @@ export default function DashboardPage() {
           return (
             <div
               key={card.label}
-              className="bg-white border border-[#E2E8F0] rounded-lg p-5 flex items-start justify-between"
+              className="bg-white border border-[#E2E8E5] rounded-lg p-5 flex items-start justify-between"
             >
               <div>
-                <p className="text-sm text-[#64748B]">{card.label}</p>
-                <p className="mt-2 text-2xl font-semibold text-[#0F172A]">{card.value}</p>
+                <p className="text-sm text-[#52605B]">{card.label}</p>
+                <p className={`mt-2 text-2xl font-semibold ${card.valueClass}`}>{card.value}</p>
               </div>
-              <div className="p-2 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] text-[#64748B]">
+              <div className="p-2 rounded-md bg-[#ECFDF5] border border-[#E2E8E5] text-[#065F46]">
                 <Icon className="h-5 w-5" />
               </div>
             </div>
@@ -141,77 +178,122 @@ export default function DashboardPage() {
         })}
       </section>
 
-      <section className="bg-white border border-[#E2E8F0] rounded-lg overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#E2E8F0]">
-          <h2 className="text-base font-semibold text-[#0F172A]">{t('dashboard.recentRoutes')}</h2>
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-white border border-[#E2E8E5] rounded-lg p-5">
+          <h2 className="text-base font-semibold text-[#0F1412] mb-4">
+            {t('dashboard.ordersByStatusTitle')}
+          </h2>
+
+          {loading ? (
+            <div className="h-72 flex items-center justify-center text-sm text-[#52605B]">
+              <Loader2 className="h-5 w-5 animate-spin mr-2" />
+              {t('app.loading')}
+            </div>
+          ) : !hasOrderCounts ? (
+            <div className="h-72 flex items-center justify-center text-sm text-[#52605B]">
+              {t('dashboard.noOrdersData')}
+            </div>
+          ) : (
+            <div className="h-72 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={orderStatusData} margin={{ top: 8, right: 12, left: 0, bottom: 8 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8E5" vertical={false} />
+                  <XAxis
+                    dataKey="name"
+                    tick={{ fill: '#52605B', fontSize: 12 }}
+                    axisLine={{ stroke: '#E2E8E5' }}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    tick={{ fill: '#52605B', fontSize: 12 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    formatter={(value) => [value, t('dashboard.chartCount')]}
+                    contentStyle={{
+                      backgroundColor: '#FFFFFF',
+                      borderColor: '#E2E8E5',
+                      borderRadius: '6px',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Bar dataKey="count" radius={[4, 4, 0, 0]} maxBarSize={48}>
+                    {orderStatusData.map((entry) => (
+                      <Cell key={entry.name} fill={entry.fill} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B]">
-              <tr>
-                <th className="px-4 py-3 font-medium">{t('dashboard.colDate')}</th>
-                <th className="px-4 py-3 font-medium">{t('dashboard.colVehicle')}</th>
-                <th className="px-4 py-3 font-medium">{t('dashboard.colStops')}</th>
-                <th className="px-4 py-3 font-medium">{t('dashboard.colDistance')}</th>
-                <th className="px-4 py-3 font-medium">{t('dashboard.colCost')}</th>
-                <th className="px-4 py-3 font-medium">{t('dashboard.colRevenue')}</th>
-                <th className="px-4 py-3 font-medium">{t('dashboard.colMargin')}</th>
-                <th className="px-4 py-3 font-medium">{t('dashboard.colStatus')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E2E8F0]">
-              {loading ? (
-                <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-[#64748B]">
-                    <Loader2 className="h-5 w-5 animate-spin inline-block mr-2" />
-                    {t('app.loading')}
-                  </td>
-                </tr>
-              ) : routes.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-[#64748B]">
-                    {t('dashboard.noRoutes')}
-                  </td>
-                </tr>
-              ) : (
-                routes.slice(0, 15).map((r) => (
-                  <tr key={r.id} className="hover:bg-[#F8FAFC]">
-                    <td className="px-4 py-3 text-[#0F172A]">{r.planned_date}</td>
-                    <td className="px-4 py-3">
-                      <span className="font-medium text-[#0F172A]">{r.plate_number}</span>
-                      <span className="text-xs text-[#64748B] ml-2">
-                        {r.model_name}
-                        {r.is_external ? ` (${t('dashboard.externalTag')})` : ''}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-[#0F172A]">{r.stops_count}</td>
-                    <td className="px-4 py-3 text-[#0F172A]">
-                      {Number(r.total_distance_km).toFixed(1)} {t('app.km')}
-                    </td>
-                    <td className="px-4 py-3 text-[#0F172A]">
-                      {formatMoney(r.estimated_cost)} {t('app.currency')}
-                    </td>
-                    <td className="px-4 py-3 text-[#0F172A]">
-                      {formatMoney(r.estimated_revenue)} {t('app.currency')}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`font-medium ${
-                          r.is_profitable ? 'text-[#0F172A]' : 'text-[#DC2626]'
-                        }`}
-                      >
-                        {Number(r.profit_margin_pct).toFixed(1)}%
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-[#0F172A]">
-                      {t(`dashboard.routeStatuses.${r.status}`, { defaultValue: r.status })}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+        <div className="bg-white border border-[#E2E8E5] rounded-lg p-5">
+          <h2 className="text-base font-semibold text-[#0F1412] mb-4">
+            {t('dashboard.routesFinancialsTitle')}
+          </h2>
+
+          {loading ? (
+            <div className="h-72 flex items-center justify-center text-sm text-[#52605B]">
+              <Loader2 className="h-5 w-5 animate-spin mr-2" />
+              {t('app.loading')}
+            </div>
+          ) : routeFinanceData.length === 0 ? (
+            <div className="h-72 flex items-center justify-center text-sm text-[#52605B]">
+              {t('dashboard.noRoutes')}
+            </div>
+          ) : (
+            <div className="h-72 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={routeFinanceData}
+                  margin={{ top: 8, right: 12, left: 0, bottom: 8 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8E5" vertical={false} />
+                  <XAxis
+                    dataKey="name"
+                    tick={{ fill: '#52605B', fontSize: 12 }}
+                    axisLine={{ stroke: '#E2E8E5' }}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tick={{ fill: '#52605B', fontSize: 12 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    formatter={(value, name) => [
+                      `${formatMoney(value)} ${t('app.currency')}`,
+                      name,
+                    ]}
+                    contentStyle={{
+                      backgroundColor: '#FFFFFF',
+                      borderColor: '#E2E8E5',
+                      borderRadius: '6px',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: '12px' }} />
+                  <Bar
+                    dataKey="revenue"
+                    name={t('dashboard.chartRevenue')}
+                    fill="#065F46"
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={28}
+                  />
+                  <Bar
+                    dataKey="cost"
+                    name={t('dashboard.chartCost')}
+                    fill="#111315"
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={28}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
         </div>
       </section>
     </div>

@@ -1,0 +1,4 @@
+plate_number,model_name,max_weight_kg,max_volume_m3,fuel_consumption_l_100km,cost_per_km,status,is_external
+АА 5218 КТ,Renault Master L3H2,1800,13.0,9.8,15.0,available,false
+ВС 8403 НР,Volvo FL 240,7500,40.0,21.0,26.5,available,false
+КЕ 1965 ІХ,Scania P320,12000,52.0,26.5,33.0,available,true
