@@ -39,6 +39,10 @@
     "sortAsc": "За зростанням",
     "sortDesc": "За спаданням"
   },
+  "theme": {
+    "dark": "Темна тема",
+    "light": "Світла тема"
+  },
   "roles": {
     "admin": "Адміністратор",
     "dispatcher": "Диспетчер",
@@ -163,12 +167,30 @@
       "cancelled": "Скасовано",
       "archived": "Архів"
     },
-    "ordersByStatusTitle": "Розподіл заявок за статусами",
+    "ordersByStatusTitle": "Заявки за статусами",
+    "monthlyRevenueTitle": "Доходи по місяцях",
     "routesFinancialsTitle": "Фінансові показники останніх маршрутів",
     "chartRevenue": "Дохід",
     "chartCost": "Собівартість",
+    "chartProfit": "Прибуток",
+    "chartRoutesCount": "Кількість рейсів",
     "chartCount": "Кількість",
-    "noOrdersData": "Немає заявок для відображення"
+    "noOrdersData": "Немає заявок для відображення",
+    "noMonthlyData": "Немає даних про доходи за останні 6 місяців",
+    "months": {
+      "01": "Січ",
+      "02": "Лют",
+      "03": "Бер",
+      "04": "Кві",
+      "05": "Тра",
+      "06": "Чер",
+      "07": "Лип",
+      "08": "Сер",
+      "09": "Вер",
+      "10": "Жов",
+      "11": "Лис",
+      "12": "Гру"
+    }
   },
   "orders": {
     "createBtn": "Створити заявку",
@@ -329,6 +351,8 @@
     "colMargin": "Рентабельність",
     "colStatus": "Статус",
     "openRoute": "Відкрити",
+    "archiveRoute": "В архів",
+    "archivingRoute": "Архівація...",
     "deleteDraft": "Видалити чернетку",
     "deleteConfirmTitle": "Видалити чернетку маршруту",
     "deleteConfirmText": "Ви впевнені, що хочете видалити чернетку рейсу #{{id}}? Заявки повернуться в статус «Нова».",
@@ -365,6 +389,9 @@
     "driverLabel": "Водій",
     "approveBtn": "Затвердити рейс",
     "approving": "Затвердження...",
+    "archiveBtn": "В архів",
+    "archiving": "Архівація...",
+    "routeArchived": "Рейс переведено в архів",
     "deleteDraftBtn": "Видалити чернетку",
     "vipDialogTitle": "Низька рентабельність рейсу",
     "vipForceApprove": "Примусове VIP-затвердження",
@@ -550,6 +577,7 @@
     "Only draft routes can change vehicle": "Змінювати авто можна лише у чернетках маршрутів",
     "Only draft routes can be approved": "Затвердити можна лише чернетку маршруту",
     "Only draft routes can be cancelled": "Видалити можна лише чернетку маршруту",
+    "Only completed or cancelled routes can be archived": "В архів можна перевести лише завершений або скасований рейс",
     "Assigned vehicle is no longer available": "Призначене авто більше недоступне",
     "Selected vehicle is not available": "Обране авто недоступне",
     "Selected vehicle must be external": "Обране авто повинно бути найманим",

@@ -90,10 +90,9 @@ class RouteProfitabilityItem(BaseModel):
     is_profitable: bool
 
 
-class ArchiveRequest(BaseModel):
-    older_than_days: int = Field(default=90, ge=0)
-
-
-class ArchiveResponse(BaseModel):
-    archived_routes: int
-    archived_orders: int
+class MonthlyRevenueItem(BaseModel):
+    month: str
+    total_revenue: float
+    total_cost: float
+    total_profit: float
+    routes_count: int

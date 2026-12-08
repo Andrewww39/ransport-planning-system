@@ -590,6 +590,32 @@ def delete_draft_route(db: Session, route_id: int) -> None:
     db.commit()
 
 
+def archive_route(db: Session, route_id: int) -> RouteDetailOut:
+    route = _load_route(db, route_id)
+    if route.status not in {RouteStatus.COMPLETED, RouteStatus.CANCELLED}:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Only completed or cancelled routes can be archived",
+        )
+
+    try:
+        route.status = RouteStatus.ARCHIVED
+        for stop in route.stops:
+            if stop.order and stop.order.status == OrderStatus.DELIVERED:
+                stop.order.status = OrderStatus.ARCHIVED
+        db.commit()
+        db.refresh(route)
+    except SQLAlchemyError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to archive route: {exc.__class__.__name__}",
+        )
+
+    settings = get_system_settings(db)
+    return _build_route_detail(route, route.vehicle, route.stops, settings)
+
+
 def move_unallocated_to_wait(db: Session, order_id: int) -> Order:
     order = db.get(Order, order_id)
     if order is None:

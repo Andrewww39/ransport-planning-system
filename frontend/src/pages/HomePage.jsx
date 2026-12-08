@@ -220,14 +220,14 @@ export default function HomePage() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white border border-[#E2E8E5] rounded-lg px-6 py-5">
-        <p className="text-xs font-medium uppercase tracking-wider text-[#065F46]">
+      <div className="bg-white dark:bg-[#131A18] border border-[#D1D9D6] dark:border-[#23302C] rounded-lg shadow-sm px-6 py-5">
+        <p className="text-xs font-medium uppercase tracking-wider text-[#065F46] dark:text-[#10B981]">
           {t(`roles.${user?.role}`)}
         </p>
-        <h2 className="mt-1 text-xl font-semibold text-[#0F1412]">
+        <h2 className="mt-1 text-xl font-semibold text-[#0F1412] dark:text-[#F1F5F3]">
           {t('home.welcome', { name: user?.full_name || '' })}
         </h2>
-        <p className="mt-1 text-sm text-[#52605B]">{t('home.subtitle')}</p>
+        <p className="mt-1 text-sm text-[#52605B] dark:text-[#94A39E]">{t('home.subtitle')}</p>
       </div>
 
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -237,10 +237,10 @@ export default function HomePage() {
             <Link
               key={card.to}
               to={card.to}
-              className="group bg-white border border-[#E2E8E5] rounded-lg p-6 flex flex-col justify-between gap-5 transition-colors duration-150 hover:border-[#059669] hover:bg-[#ECFDF5]"
+              className="group bg-white dark:bg-[#131A18] border border-[#D1D9D6] dark:border-[#23302C] rounded-lg shadow-sm p-6 flex flex-col justify-between gap-5 transition-colors duration-150 hover:border-[#059669] dark:hover:border-[#10B981] hover:bg-[#ECFDF5] dark:hover:bg-[#10B981]/10"
             >
               <div className="flex items-start justify-between gap-4">
-                <div className="h-12 w-12 rounded-lg bg-[#F8FAF9] border border-[#E2E8E5] flex items-center justify-center text-[#0F1412] transition-colors duration-150 group-hover:bg-[#065F46] group-hover:border-[#065F46] group-hover:text-white">
+                <div className="h-12 w-12 rounded-lg bg-[#F4F7F6] dark:bg-[#0E1412] border border-[#D1D9D6] dark:border-[#23302C] flex items-center justify-center text-[#0F1412] dark:text-[#F1F5F3] transition-colors duration-150 group-hover:bg-[#065F46] dark:group-hover:bg-[#059669] group-hover:border-[#065F46] dark:group-hover:border-[#059669] group-hover:text-white">
                   <Icon className="h-6 w-6 transition-colors duration-150" />
                 </div>
 
@@ -248,8 +248,8 @@ export default function HomePage() {
                   <span
                     className={`inline-flex items-center rounded-md px-2.5 py-1 text-xs font-medium border ${
                       card.badge.alert
-                        ? 'bg-[#FEF2F2] border-[#FECACA] text-[#DC2626]'
-                        : 'bg-[#F8FAF9] border-[#E2E8E5] text-[#065F46] group-hover:bg-white group-hover:border-[#059669]/40'
+                        ? 'bg-[#FEF2F2] dark:bg-[#EF4444]/10 border-[#FECACA] dark:border-[#EF4444]/40 text-[#DC2626] dark:text-[#EF4444]'
+                        : 'bg-[#F4F7F6] dark:bg-[#0E1412] border-[#D1D9D6] dark:border-[#23302C] text-[#065F46] dark:text-[#10B981] group-hover:bg-white dark:group-hover:bg-[#131A18] group-hover:border-[#059669]/40 dark:group-hover:border-[#10B981]/40'
                     }`}
                   >
                     {card.badge.text}
@@ -259,12 +259,12 @@ export default function HomePage() {
 
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-base font-semibold text-[#0F1412] group-hover:text-[#064E3B] transition-colors duration-150">
+                  <h3 className="text-base font-semibold text-[#0F1412] dark:text-[#F1F5F3] group-hover:text-[#064E3B] dark:group-hover:text-[#10B981] transition-colors duration-150">
                     {card.title}
                   </h3>
-                  <ArrowRight className="h-4 w-4 text-[#52605B] group-hover:text-[#065F46] transition-colors duration-150 shrink-0" />
+                  <ArrowRight className="h-4 w-4 text-[#52605B] dark:text-[#94A39E] group-hover:text-[#065F46] dark:group-hover:text-[#10B981] transition-colors duration-150 shrink-0" />
                 </div>
-                <p className="mt-1.5 text-sm text-[#52605B]">{card.desc}</p>
+                <p className="mt-1.5 text-sm text-[#52605B] dark:text-[#94A39E]">{card.desc}</p>
               </div>
             </Link>
           );

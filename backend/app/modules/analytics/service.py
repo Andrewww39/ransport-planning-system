@@ -9,6 +9,7 @@ from app.modules.analytics.models import SystemSettings
 from app.modules.analytics.schemas import (
     ArchiveResponse,
     DashboardKPI,
+    MonthlyRevenueItem,
     RouteFinancials,
     RouteProfitabilityItem,
     SystemSettingsUpdate,
@@ -215,3 +216,56 @@ def archive_completed_routes(db: Session, older_than_days: int = 90) -> ArchiveR
         )
 
     return ArchiveResponse(archived_routes=len(routes), archived_orders=len(orders))
+
+
+def _last_month_keys(months: int) -> list[str]:
+    today = date.today()
+    total_months = today.year * 12 + (today.month - 1)
+    keys: list[str] = []
+    for offset in range(months - 1, -1, -1):
+        val = total_months - offset
+        year = val // 12
+        month = (val % 12) + 1
+        keys.append(f"{year:04d}-{month:02d}")
+    return keys
+
+
+def get_monthly_revenue(db: Session, months: int = 6) -> list[MonthlyRevenueItem]:
+    month_keys = _last_month_keys(months)
+    first_year, first_month = map(int, month_keys[0].split("-"))
+    start_date = date(first_year, first_month, 1)
+
+    month_expr = func.to_char(Route.planned_date, "YYYY-MM")
+    stmt = (
+        select(
+            month_expr.label("month"),
+            func.coalesce(func.sum(Route.estimated_revenue), 0.0),
+            func.coalesce(func.sum(Route.estimated_cost), 0.0),
+            func.count(Route.id),
+        )
+        .where(
+            Route.status.in_([RouteStatus.COMPLETED, RouteStatus.ARCHIVED]),
+            Route.planned_date >= start_date,
+        )
+        .group_by(month_expr)
+    )
+
+    by_month: dict[str, tuple[float, float, int]] = {}
+    for m_key, rev, cost, cnt in db.execute(stmt).all():
+        by_month[m_key] = (float(rev or 0.0), float(cost or 0.0), int(cnt or 0))
+
+    items: list[MonthlyRevenueItem] = []
+    for key in month_keys:
+        rev, cost, cnt = by_month.get(key, (0.0, 0.0, 0))
+        rev_r = round(rev, 2)
+        cost_r = round(cost, 2)
+        items.append(
+            MonthlyRevenueItem(
+                month=key,
+                total_revenue=rev_r,
+                total_cost=cost_r,
+                total_profit=round(rev_r - cost_r, 2),
+                routes_count=cnt,
+            )
+        )
+    return items

@@ -9,15 +9,17 @@ export default function SortableTh({ label, field, sortBy, sortDir, onSort, clas
         type="button"
         onClick={() => onSort(field)}
         className={`inline-flex items-center gap-1.5 transition-colors ${
-          isActive ? 'text-[#065F46] font-semibold' : 'text-[#52605B] hover:text-[#0F1412]'
+          isActive
+            ? 'text-[#065F46] dark:text-[#10B981] font-semibold'
+            : 'text-[#52605B] dark:text-[#94A39E] hover:text-[#0F1412] dark:hover:text-[#F1F5F3]'
         }`}
       >
         <span>{label}</span>
         {isActive ? (
           sortDir === 'asc' ? (
-            <ArrowUp className="h-3.5 w-3.5 shrink-0 text-[#065F46]" />
+            <ArrowUp className="h-3.5 w-3.5 shrink-0 text-[#065F46] dark:text-[#10B981]" />
           ) : (
-            <ArrowDown className="h-3.5 w-3.5 shrink-0 text-[#065F46]" />
+            <ArrowDown className="h-3.5 w-3.5 shrink-0 text-[#065F46] dark:text-[#10B981]" />
           )
         ) : (
           <ArrowUpDown className="h-3.5 w-3.5 shrink-0 opacity-60" />

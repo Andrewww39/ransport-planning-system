@@ -4,8 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Система планування перевезень</title>
+    <script>
+      if (localStorage.getItem('logiflow_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    </script>
   </head>
-  <body class="bg-[#F8FAF9] text-[#0F1412] antialiased">
+  <body class="bg-[#E8ECEB] dark:bg-[#0B0F0E] text-[#0F1412] dark:text-[#F1F5F3] antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

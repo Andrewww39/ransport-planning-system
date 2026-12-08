@@ -4,6 +4,7 @@ import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
 import { AuthProvider, getHomePath, useAuth } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
+import { ThemeProvider } from './context/ThemeContext';
 import AdminKeysPage from './pages/AdminKeysPage';
 import AdminSettingsPage from './pages/AdminSettingsPage';
 import AdminUsersPage from './pages/AdminUsersPage';
@@ -25,8 +26,8 @@ function RoleRedirect() {
   const { user, loading } = useAuth();
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F8FAF9] flex items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-[#52605B]" />
+      <div className="min-h-screen bg-[#E8ECEB] dark:bg-[#0B0F0E] flex items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-[#52605B] dark:text-[#94A39E]" />
       </div>
     );
   }
@@ -35,9 +36,10 @@ function RoleRedirect() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <NotificationProvider>
-        <Routes>
+    <ThemeProvider>
+      <AuthProvider>
+        <NotificationProvider>
+          <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -160,5 +162,6 @@ export default function App() {
         </Routes>
       </NotificationProvider>
     </AuthProvider>
+    </ThemeProvider>
   );
 }

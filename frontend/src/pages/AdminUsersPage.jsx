@@ -119,7 +119,7 @@ export default function AdminUsersPage() {
   return (
     <div className="space-y-4">
       {error && (
-        <div className="flex items-center justify-between gap-2 rounded-md border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm text-[#DC2626]">
+        <div className="flex items-center justify-between gap-2 rounded-md border border-[#FECACA] dark:border-[#EF4444]/40 bg-[#FEF2F2] dark:bg-[#EF4444]/10 px-4 py-3 text-sm text-[#DC2626] dark:text-[#EF4444]">
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -130,22 +130,22 @@ export default function AdminUsersPage() {
         </div>
       )}
 
-      <div className="bg-white border border-[#E2E8E5] rounded-lg p-4 flex flex-col sm:flex-row gap-3">
+      <div className="bg-white dark:bg-[#131A18] border border-[#D1D9D6] dark:border-[#23302C] rounded-lg shadow-sm p-4 flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="h-4 w-4 text-[#52605B] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="h-4 w-4 text-[#52605B] dark:text-[#94A39E] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('adminUsers.searchPlaceholder')}
-            className="w-full rounded-md border border-[#CBD5D0] bg-white pl-9 pr-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+            className="w-full rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] pl-9 pr-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
           />
         </div>
 
         <select
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
-          className="rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+          className="rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
         >
           <option value="all">{t('adminUsers.allRoles')}</option>
           <option value="admin">{t('roles.admin')}</option>
@@ -156,7 +156,7 @@ export default function AdminUsersPage() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+          className="rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
         >
           <option value="all">{t('adminUsers.allStatuses')}</option>
           <option value="true">{t('adminUsers.active')}</option>
@@ -164,10 +164,10 @@ export default function AdminUsersPage() {
         </select>
       </div>
 
-      <div className="bg-white border border-[#E2E8E5] rounded-lg overflow-hidden">
+      <div className="bg-white dark:bg-[#131A18] border border-[#D1D9D6] dark:border-[#23302C] rounded-lg shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#F8FAF9] border-b border-[#E2E8E5] text-[#52605B]">
+            <thead className="bg-[#F4F7F6] dark:bg-[#0E1412] border-b border-[#D1D9D6] dark:border-[#23302C] text-[#52605B] dark:text-[#94A39E]">
               <tr>
                 <th className="px-4 py-3 font-medium">{t('adminUsers.colName')}</th>
                 <th className="px-4 py-3 font-medium">{t('adminUsers.colEmail')}</th>
@@ -177,31 +177,35 @@ export default function AdminUsersPage() {
                 <th className="px-4 py-3 font-medium text-right">{t('app.actions')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8E5]">
+            <tbody className="divide-y divide-[#D1D9D6] dark:divide-[#23302C]">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-[#52605B]">
+                  <td colSpan={6} className="px-4 py-8 text-center text-[#52605B] dark:text-[#94A39E]">
                     <Loader2 className="h-5 w-5 animate-spin inline-block mr-2" />
                     {t('app.loading')}
                   </td>
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-[#52605B]">
+                  <td colSpan={6} className="px-4 py-8 text-center text-[#52605B] dark:text-[#94A39E]">
                     {t('app.noData')}
                   </td>
                 </tr>
               ) : (
                 users.map((u) => (
-                  <tr key={u.id} className="hover:bg-[#F8FAF9]">
-                    <td className="px-4 py-3 font-medium text-[#0F1412]">{u.full_name}</td>
-                    <td className="px-4 py-3 text-[#52605B]">{u.email}</td>
-                    <td className="px-4 py-3 text-[#52605B]">{u.phone || '—'}</td>
+                  <tr key={u.id} className="hover:bg-[#F4F7F6] dark:hover:bg-[#192320]">
+                    <td className="px-4 py-3 font-medium text-[#0F1412] dark:text-[#F1F5F3]">
+                      {u.full_name}
+                    </td>
+                    <td className="px-4 py-3 text-[#52605B] dark:text-[#94A39E]">{u.email}</td>
+                    <td className="px-4 py-3 text-[#52605B] dark:text-[#94A39E]">
+                      {u.phone || '—'}
+                    </td>
                     <td className="px-4 py-3">
                       <select
                         value={u.role}
                         onChange={(e) => handleRoleChange(u.id, e.target.value)}
-                        className="rounded border border-[#CBD5D0] bg-white px-2 py-1 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+                        className="rounded border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-2 py-1 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
                       >
                         <option value="admin">{t('roles.admin')}</option>
                         <option value="dispatcher">{t('roles.dispatcher')}</option>
@@ -211,7 +215,9 @@ export default function AdminUsersPage() {
                     <td className="px-4 py-3">
                       <span
                         className={`text-sm font-medium ${
-                          u.is_active ? 'text-[#0F1412]' : 'text-[#DC2626]'
+                          u.is_active
+                            ? 'text-[#0F1412] dark:text-[#F1F5F3]'
+                            : 'text-[#DC2626] dark:text-[#EF4444]'
                         }`}
                       >
                         {u.is_active ? t('adminUsers.active') : t('adminUsers.inactive')}
@@ -223,7 +229,7 @@ export default function AdminUsersPage() {
                           type="button"
                           onClick={() => openEdit(u)}
                           title={t('app.edit')}
-                          className="p-1.5 rounded border border-[#E2E8E5] text-[#0F1412] hover:bg-[#F8FAF9]"
+                          className="p-1.5 rounded border border-[#D1D9D6] dark:border-[#23302C] text-[#0F1412] dark:text-[#F1F5F3] hover:bg-[#F4F7F6] dark:hover:bg-[#1A2421]"
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
@@ -231,7 +237,7 @@ export default function AdminUsersPage() {
                           type="button"
                           onClick={() => handleToggleStatus(u)}
                           title={u.is_active ? t('adminUsers.block') : t('adminUsers.unblock')}
-                          className="p-1.5 rounded border border-[#E2E8E5] text-[#0F1412] hover:bg-[#F8FAF9]"
+                          className="p-1.5 rounded border border-[#D1D9D6] dark:border-[#23302C] text-[#0F1412] dark:text-[#F1F5F3] hover:bg-[#F4F7F6] dark:hover:bg-[#1A2421]"
                         >
                           {u.is_active ? (
                             <Lock className="h-4 w-4" />
@@ -243,7 +249,7 @@ export default function AdminUsersPage() {
                           type="button"
                           onClick={() => setDeleteTarget(u)}
                           title={t('app.delete')}
-                          className="p-1.5 rounded border border-[#E2E8E5] text-[#DC2626] hover:bg-[#FEF2F2]"
+                          className="p-1.5 rounded border border-[#D1D9D6] dark:border-[#23302C] text-[#DC2626] dark:text-[#EF4444] hover:bg-[#FEF2F2] dark:hover:bg-[#EF4444]/10"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -258,23 +264,23 @@ export default function AdminUsersPage() {
       </div>
 
       {editTarget && (
-        <div className="fixed inset-0 z-50 bg-[#0D1110]/50 flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-white border border-[#E2E8E5] rounded-lg p-6">
+        <div className="fixed inset-0 z-50 bg-[#0D1110]/50 dark:bg-black/70 flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-white dark:bg-[#131A18] border border-[#D1D9D6] dark:border-[#23302C] rounded-lg shadow-sm p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-semibold text-[#0F1412]">
+              <h2 className="text-base font-semibold text-[#0F1412] dark:text-[#F1F5F3]">
                 {t('adminUsers.editUser')}
               </h2>
               <button
                 type="button"
                 onClick={() => setEditTarget(null)}
-                className="p-1 text-[#52605B] hover:text-[#0F1412]"
+                className="p-1 text-[#52605B] dark:text-[#94A39E] hover:text-[#0F1412] dark:hover:text-[#F1F5F3]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleSaveEdit} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-[#0F1412] mb-1">
+                <label className="block text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] mb-1">
                   {t('auth.fullName')}
                 </label>
                 <input
@@ -283,11 +289,11 @@ export default function AdminUsersPage() {
                   minLength={2}
                   value={editForm.full_name}
                   onChange={(e) => setEditForm((p) => ({ ...p, full_name: e.target.value }))}
-                  className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+                  className="w-full rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#0F1412] mb-1">
+                <label className="block text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] mb-1">
                   {t('auth.email')}
                 </label>
                 <input
@@ -295,32 +301,32 @@ export default function AdminUsersPage() {
                   required
                   value={editForm.email}
                   onChange={(e) => setEditForm((p) => ({ ...p, email: e.target.value }))}
-                  className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+                  className="w-full rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#0F1412] mb-1">
+                <label className="block text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] mb-1">
                   {t('auth.phone')}
                 </label>
                 <input
                   type="text"
                   value={editForm.phone}
                   onChange={(e) => setEditForm((p) => ({ ...p, phone: e.target.value }))}
-                  className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+                  className="w-full rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setEditTarget(null)}
-                  className="rounded-md border border-[#CBD5D0] bg-white px-4 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
+                  className="rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-4 py-2 text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] hover:bg-[#F4F7F6] dark:hover:bg-[#1A2421]"
                 >
                   {t('app.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={savingEdit}
-                  className="rounded-md bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-60"
+                  className="rounded-md bg-[#065F46] dark:bg-[#059669] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] dark:hover:bg-[#10B981] disabled:opacity-60"
                 >
                   {savingEdit ? t('app.saving') : t('app.save')}
                 </button>
@@ -331,19 +337,19 @@ export default function AdminUsersPage() {
       )}
 
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 bg-[#0D1110]/50 flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-white border border-[#E2E8E5] rounded-lg p-6">
-            <h2 className="text-base font-semibold text-[#0F1412] mb-2">
+        <div className="fixed inset-0 z-50 bg-[#0D1110]/50 dark:bg-black/70 flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-white dark:bg-[#131A18] border border-[#D1D9D6] dark:border-[#23302C] rounded-lg shadow-sm p-6">
+            <h2 className="text-base font-semibold text-[#0F1412] dark:text-[#F1F5F3] mb-2">
               {t('adminUsers.deleteConfirmTitle')}
             </h2>
-            <p className="text-sm text-[#52605B] mb-5">
+            <p className="text-sm text-[#52605B] dark:text-[#94A39E] mb-5">
               {t('adminUsers.deleteConfirmText', { name: deleteTarget.full_name })}
             </p>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="rounded-md border border-[#CBD5D0] bg-white px-4 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
+                className="rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-4 py-2 text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] hover:bg-[#F4F7F6] dark:hover:bg-[#1A2421]"
               >
                 {t('app.cancel')}
               </button>
@@ -351,7 +357,7 @@ export default function AdminUsersPage() {
                 type="button"
                 disabled={deleting}
                 onClick={handleDelete}
-                className="rounded-md bg-[#DC2626] px-4 py-2 text-sm font-medium text-white hover:bg-[#B91C1C] disabled:opacity-60"
+                className="rounded-md bg-[#DC2626] dark:bg-[#EF4444] px-4 py-2 text-sm font-medium text-white hover:bg-[#B91C1C] dark:hover:bg-[#DC2626] disabled:opacity-60"
               >
                 {t('app.delete')}
               </button>

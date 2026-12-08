@@ -26,6 +26,7 @@ import {
 } from 'recharts';
 import api, { extractApiError } from '../api/client';
 import SortableTh from '../components/SortableTh';
+import { useTheme } from '../context/ThemeContext';
 import { formatMoney } from '../utils/format';
 
 const CURRENT_STATUSES = ['draft', 'approved', 'in_progress', 'completed', 'cancelled'];
@@ -58,6 +59,7 @@ function sortProfitabilityItems(items, sortBy, sortDir) {
 
 export default function ProfitabilityPage() {
   const { t } = useTranslation();
+  const { isDark } = useTheme();
   const [activeTab, setActiveTab] = useState('current');
 
   const [currentDate, setCurrentDate] = useState('');
@@ -195,11 +197,22 @@ export default function ProfitabilityPage() {
     }
   };
 
+  const gridStroke = isDark ? '#23302C' : '#D1D9D6';
+  const tickColor = isDark ? '#94A39E' : '#52605B';
+  const tooltipStyle = {
+    backgroundColor: isDark ? '#131A18' : '#FFFFFF',
+    borderColor: isDark ? '#23302C' : '#D1D9D6',
+    borderRadius: '6px',
+    fontSize: '12px',
+    color: isDark ? '#F1F5F3' : '#0F1412',
+  };
+  const tooltipCursor = { fill: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(6,95,70,0.06)' };
+
   const renderTable = (items, loading) => (
-    <div className="bg-white border border-[#E2E8E5] rounded-lg overflow-hidden">
+    <div className="bg-white dark:bg-[#131A18] border border-[#D1D9D6] dark:border-[#23302C] rounded-lg shadow-sm overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="bg-[#F8FAF9] border-b border-[#E2E8E5] text-[#52605B]">
+          <thead className="bg-[#F4F7F6] dark:bg-[#0E1412] border-b border-[#D1D9D6] dark:border-[#23302C] text-[#52605B] dark:text-[#94A39E]">
             <tr>
               <th className="px-4 py-3 font-medium">{t('profitability.colRoute')}</th>
               <SortableTh
@@ -255,63 +268,67 @@ export default function ProfitabilityPage() {
               />
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E2E8E5]">
+          <tbody className="divide-y divide-[#D1D9D6] dark:divide-[#23302C]">
             {loading ? (
               <tr>
-                <td colSpan={10} className="px-4 py-8 text-center text-[#52605B]">
+                <td colSpan={10} className="px-4 py-8 text-center text-[#52605B] dark:text-[#94A39E]">
                   <Loader2 className="h-5 w-5 animate-spin inline-block mr-2" />
                   {t('app.loading')}
                 </td>
               </tr>
             ) : items.length === 0 ? (
               <tr>
-                <td colSpan={10} className="px-4 py-8 text-center text-[#52605B]">
+                <td colSpan={10} className="px-4 py-8 text-center text-[#52605B] dark:text-[#94A39E]">
                   {t('app.noData')}
                 </td>
               </tr>
             ) : (
               items.map((item) => (
-                <tr key={item.route_id} className="hover:bg-[#F8FAF9]">
+                <tr key={item.route_id} className="hover:bg-[#F4F7F6] dark:hover:bg-[#192320]">
                   <td className="px-4 py-3 font-medium">
                     <Link
                       to={`/routes/${item.route_id}`}
-                      className="text-[#065F46] hover:underline"
+                      className="text-[#065F46] dark:text-[#10B981] hover:underline"
                     >
                       #{item.route_id}
                     </Link>
                   </td>
-                  <td className="px-4 py-3 text-[#0F1412] whitespace-nowrap">
+                  <td className="px-4 py-3 text-[#0F1412] dark:text-[#F1F5F3] whitespace-nowrap">
                     {item.planned_date}
                   </td>
-                  <td className="px-4 py-3 text-[#0F1412] whitespace-nowrap">
+                  <td className="px-4 py-3 text-[#0F1412] dark:text-[#F1F5F3] whitespace-nowrap">
                     {item.plate_number}
                     {item.is_external ? ` (${t('dashboard.externalTag')})` : ''}
                   </td>
-                  <td className="px-4 py-3 text-[#0F1412]">{item.stops_count}</td>
-                  <td className="px-4 py-3 text-[#0F1412] whitespace-nowrap">
+                  <td className="px-4 py-3 text-[#0F1412] dark:text-[#F1F5F3]">{item.stops_count}</td>
+                  <td className="px-4 py-3 text-[#0F1412] dark:text-[#F1F5F3] whitespace-nowrap">
                     {Number(item.total_distance_km).toFixed(1)} {t('app.km')}
                   </td>
-                  <td className="px-4 py-3 text-[#0F1412] whitespace-nowrap">
+                  <td className="px-4 py-3 text-[#0F1412] dark:text-[#F1F5F3] whitespace-nowrap">
                     {formatMoney(item.estimated_cost)} {t('app.currency')}
                   </td>
-                  <td className="px-4 py-3 text-[#0F1412] whitespace-nowrap">
+                  <td className="px-4 py-3 text-[#0F1412] dark:text-[#F1F5F3] whitespace-nowrap">
                     {formatMoney(item.estimated_revenue)} {t('app.currency')}
                   </td>
                   <td
                     className={`px-4 py-3 font-medium whitespace-nowrap ${
-                      Number(item.estimated_profit) <= 0 ? 'text-[#DC2626]' : 'text-[#059669]'
+                      Number(item.estimated_profit) <= 0
+                        ? 'text-[#DC2626] dark:text-[#EF4444]'
+                        : 'text-[#059669] dark:text-[#10B981]'
                     }`}
                   >
                     {formatMoney(item.estimated_profit)} {t('app.currency')}
                   </td>
                   <td
                     className={`px-4 py-3 font-medium whitespace-nowrap ${
-                      item.is_profitable ? 'text-[#059669]' : 'text-[#DC2626]'
+                      item.is_profitable
+                        ? 'text-[#059669] dark:text-[#10B981]'
+                        : 'text-[#DC2626] dark:text-[#EF4444]'
                     }`}
                   >
                     {Number(item.profit_margin_pct).toFixed(1)}%
                   </td>
-                  <td className="px-4 py-3 text-[#0F1412] whitespace-nowrap">
+                  <td className="px-4 py-3 text-[#0F1412] dark:text-[#F1F5F3] whitespace-nowrap">
                     {t(`dashboard.routeStatuses.${item.status}`, { defaultValue: item.status })}
                   </td>
                 </tr>
@@ -325,14 +342,14 @@ export default function ProfitabilityPage() {
 
   return (
     <div className="space-y-5">
-      <div className="inline-flex rounded-md border border-[#E2E8E5] bg-white p-1">
+      <div className="inline-flex rounded-md border border-[#D1D9D6] dark:border-[#23302C] bg-white dark:bg-[#131A18] shadow-sm p-1">
         <button
           type="button"
           onClick={() => setActiveTab('current')}
           className={`px-4 py-1.5 rounded text-sm font-medium ${
             activeTab === 'current'
-              ? 'bg-[#065F46] text-white'
-              : 'text-[#52605B] hover:text-[#0F1412]'
+              ? 'bg-[#065F46] dark:bg-[#059669] text-white'
+              : 'text-[#52605B] dark:text-[#94A39E] hover:text-[#0F1412] dark:hover:text-[#F1F5F3]'
           }`}
         >
           {t('profitability.tabCurrent')}
@@ -342,8 +359,8 @@ export default function ProfitabilityPage() {
           onClick={() => setActiveTab('archive')}
           className={`px-4 py-1.5 rounded text-sm font-medium ${
             activeTab === 'archive'
-              ? 'bg-[#065F46] text-white'
-              : 'text-[#52605B] hover:text-[#0F1412]'
+              ? 'bg-[#065F46] dark:bg-[#059669] text-white'
+              : 'text-[#52605B] dark:text-[#94A39E] hover:text-[#0F1412] dark:hover:text-[#F1F5F3]'
           }`}
         >
           {t('profitability.tabArchive')}
@@ -351,7 +368,7 @@ export default function ProfitabilityPage() {
       </div>
 
       {error && (
-        <div className="flex items-center justify-between gap-2 rounded-md border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm text-[#DC2626]">
+        <div className="flex items-center justify-between gap-2 rounded-md border border-[#FECACA] dark:border-[#EF4444]/40 bg-[#FEF2F2] dark:bg-[#EF4444]/10 px-4 py-3 text-sm text-[#DC2626] dark:text-[#EF4444]">
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -364,18 +381,18 @@ export default function ProfitabilityPage() {
 
       {activeTab === 'current' ? (
         <div className="space-y-4">
-          <div className="bg-white border border-[#E2E8E5] rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-white dark:bg-[#131A18] border border-[#D1D9D6] dark:border-[#23302C] rounded-lg shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <input
                 type="date"
                 value={currentDate}
                 onChange={(e) => setCurrentDate(e.target.value)}
-                className="rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+                className="rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
               />
               <select
                 value={currentStatus}
                 onChange={(e) => setCurrentStatus(e.target.value)}
-                className="rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+                className="rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
               >
                 <option value="all">{t('routes.allStatuses')}</option>
                 {CURRENT_STATUSES.map((st) => (
@@ -391,7 +408,7 @@ export default function ProfitabilityPage() {
                     setCurrentDate('');
                     setCurrentStatus('all');
                   }}
-                  className="rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] hover:bg-[#F8FAF9]"
+                  className="rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] hover:bg-[#F4F7F6] dark:hover:bg-[#1A2421]"
                 >
                   {t('app.reset')}
                 </button>
@@ -402,125 +419,134 @@ export default function ProfitabilityPage() {
               type="button"
               onClick={loadCurrent}
               disabled={loadingCurrent}
-              className="inline-flex items-center gap-2 rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] hover:bg-[#F4F7F6] dark:hover:bg-[#1A2421] disabled:opacity-60"
             >
               <RefreshCw
-                className={`h-4 w-4 text-[#52605B] ${loadingCurrent ? 'animate-spin' : ''}`}
+                className={`h-4 w-4 text-[#52605B] dark:text-[#94A39E] ${loadingCurrent ? 'animate-spin' : ''}`}
               />
               {t('app.refresh')}
             </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white border border-[#E2E8E5] rounded-lg p-4 flex items-start justify-between">
+            <div className="bg-white dark:bg-[#131A18] border border-[#D1D9D6] dark:border-[#23302C] rounded-lg shadow-sm p-4 flex items-start justify-between">
               <div>
-                <p className="text-sm text-[#52605B]">{t('profitability.totalRevenue')}</p>
-                <p className="mt-1.5 text-xl font-semibold text-[#0F1412]">
+                <p className="text-sm text-[#52605B] dark:text-[#94A39E]">
+                  {t('profitability.totalRevenue')}
+                </p>
+                <p className="mt-1.5 text-xl font-semibold text-[#0F1412] dark:text-[#F1F5F3]">
                   {formatMoney(summary.revenue)} {t('app.currency')}
                 </p>
               </div>
-              <div className="p-2 rounded-md bg-[#ECFDF5] border border-[#E2E8E5] text-[#065F46]">
+              <div className="p-2 rounded-md bg-[#ECFDF5] dark:bg-[#10B981]/10 border border-[#D1D9D6] dark:border-[#23302C] text-[#065F46] dark:text-[#10B981]">
                 <Wallet className="h-4 w-4" />
               </div>
             </div>
-            <div className="bg-white border border-[#E2E8E5] rounded-lg p-4 flex items-start justify-between">
+            <div className="bg-white dark:bg-[#131A18] border border-[#D1D9D6] dark:border-[#23302C] rounded-lg shadow-sm p-4 flex items-start justify-between">
               <div>
-                <p className="text-sm text-[#52605B]">{t('profitability.totalCost')}</p>
-                <p className="mt-1.5 text-xl font-semibold text-[#0F1412]">
+                <p className="text-sm text-[#52605B] dark:text-[#94A39E]">
+                  {t('profitability.totalCost')}
+                </p>
+                <p className="mt-1.5 text-xl font-semibold text-[#0F1412] dark:text-[#F1F5F3]">
                   {formatMoney(summary.cost)} {t('app.currency')}
                 </p>
               </div>
-              <div className="p-2 rounded-md bg-[#ECFDF5] border border-[#E2E8E5] text-[#065F46]">
+              <div className="p-2 rounded-md bg-[#ECFDF5] dark:bg-[#10B981]/10 border border-[#D1D9D6] dark:border-[#23302C] text-[#065F46] dark:text-[#10B981]">
                 <Wallet className="h-4 w-4" />
               </div>
             </div>
-            <div className="bg-white border border-[#E2E8E5] rounded-lg p-4 flex items-start justify-between">
+            <div className="bg-white dark:bg-[#131A18] border border-[#D1D9D6] dark:border-[#23302C] rounded-lg shadow-sm p-4 flex items-start justify-between">
               <div>
-                <p className="text-sm text-[#52605B]">{t('profitability.totalProfit')}</p>
+                <p className="text-sm text-[#52605B] dark:text-[#94A39E]">
+                  {t('profitability.totalProfit')}
+                </p>
                 <p
                   className={`mt-1.5 text-xl font-semibold ${
-                    summary.profit <= 0 ? 'text-[#DC2626]' : 'text-[#059669]'
+                    summary.profit <= 0
+                      ? 'text-[#DC2626] dark:text-[#EF4444]'
+                      : 'text-[#059669] dark:text-[#10B981]'
                   }`}
                 >
                   {formatMoney(summary.profit)} {t('app.currency')}
                 </p>
               </div>
-              <div className="p-2 rounded-md bg-[#ECFDF5] border border-[#E2E8E5] text-[#065F46]">
+              <div className="p-2 rounded-md bg-[#ECFDF5] dark:bg-[#10B981]/10 border border-[#D1D9D6] dark:border-[#23302C] text-[#065F46] dark:text-[#10B981]">
                 <TrendingUp className="h-4 w-4" />
               </div>
             </div>
-            <div className="bg-white border border-[#E2E8E5] rounded-lg p-4 flex items-start justify-between">
+            <div className="bg-white dark:bg-[#131A18] border border-[#D1D9D6] dark:border-[#23302C] rounded-lg shadow-sm p-4 flex items-start justify-between">
               <div>
-                <p className="text-sm text-[#52605B]">{t('profitability.avgMargin')}</p>
+                <p className="text-sm text-[#52605B] dark:text-[#94A39E]">
+                  {t('profitability.avgMargin')}
+                </p>
                 <p
                   className={`mt-1.5 text-xl font-semibold ${
-                    summary.avgMargin >= minMargin ? 'text-[#059669]' : 'text-[#DC2626]'
+                    summary.avgMargin >= minMargin
+                      ? 'text-[#059669] dark:text-[#10B981]'
+                      : 'text-[#DC2626] dark:text-[#EF4444]'
                   }`}
                 >
                   {summary.avgMargin.toFixed(1)}%
                 </p>
               </div>
-              <div className="p-2 rounded-md bg-[#ECFDF5] border border-[#E2E8E5] text-[#065F46]">
+              <div className="p-2 rounded-md bg-[#ECFDF5] dark:bg-[#10B981]/10 border border-[#D1D9D6] dark:border-[#23302C] text-[#065F46] dark:text-[#10B981]">
                 <Percent className="h-4 w-4" />
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="bg-white border border-[#E2E8E5] rounded-lg p-5">
-              <h2 className="text-base font-semibold text-[#0F1412] mb-4">
+            <div className="bg-white dark:bg-[#131A18] border border-[#D1D9D6] dark:border-[#23302C] rounded-lg shadow-sm p-5">
+              <h2 className="text-base font-semibold text-[#0F1412] dark:text-[#F1F5F3] mb-4">
                 {t('profitability.financeChartTitle')}
               </h2>
               {loadingCurrent ? (
-                <div className="h-72 flex items-center justify-center text-sm text-[#52605B]">
+                <div className="h-72 flex items-center justify-center text-sm text-[#52605B] dark:text-[#94A39E]">
                   <Loader2 className="h-5 w-5 animate-spin mr-2" />
                   {t('app.loading')}
                 </div>
               ) : chartData.length === 0 ? (
-                <div className="h-72 flex items-center justify-center text-sm text-[#52605B]">
+                <div className="h-72 flex items-center justify-center text-sm text-[#52605B] dark:text-[#94A39E]">
                   {t('app.noData')}
                 </div>
               ) : (
                 <div className="h-72 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chartData} margin={{ top: 8, right: 12, left: 0, bottom: 8 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8E5" vertical={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
                       <XAxis
                         dataKey="name"
-                        tick={{ fill: '#52605B', fontSize: 12 }}
-                        axisLine={{ stroke: '#E2E8E5' }}
+                        tick={{ fill: tickColor, fontSize: 12 }}
+                        axisLine={{ stroke: gridStroke }}
                         tickLine={false}
                       />
                       <YAxis
-                        tick={{ fill: '#52605B', fontSize: 12 }}
+                        tick={{ fill: tickColor, fontSize: 12 }}
                         axisLine={false}
                         tickLine={false}
                       />
                       <Tooltip
+                        cursor={tooltipCursor}
                         formatter={(value, name) => [
                           `${formatMoney(value)} ${t('app.currency')}`,
                           name,
                         ]}
-                        contentStyle={{
-                          backgroundColor: '#FFFFFF',
-                          borderColor: '#E2E8E5',
-                          borderRadius: '6px',
-                          fontSize: '12px',
-                        }}
+                        contentStyle={tooltipStyle}
+                        itemStyle={{ color: isDark ? '#F1F5F3' : '#0F1412' }}
                       />
-                      <Legend wrapperStyle={{ fontSize: '12px' }} />
-                      <ReferenceLine y={0} stroke="#E2E8E5" />
+                      <Legend wrapperStyle={{ fontSize: '12px', color: tickColor }} />
+                      <ReferenceLine y={0} stroke={gridStroke} />
                       <Bar
                         dataKey="revenue"
                         name={t('profitability.chartRevenue')}
-                        fill="#065F46"
+                        fill={isDark ? '#059669' : '#065F46'}
                         radius={[4, 4, 0, 0]}
                         maxBarSize={22}
                       />
                       <Bar
                         dataKey="cost"
                         name={t('profitability.chartCost')}
-                        fill="#111315"
+                        fill={isDark ? '#64748B' : '#334155'}
                         radius={[4, 4, 0, 0]}
                         maxBarSize={22}
                       />
@@ -534,7 +560,13 @@ export default function ProfitabilityPage() {
                         {chartData.map((entry) => (
                           <Cell
                             key={entry.name}
-                            fill={entry.profit < 0 ? '#DC2626' : '#10B981'}
+                            fill={
+                              entry.profit < 0
+                                ? isDark
+                                  ? '#EF4444'
+                                  : '#DC2626'
+                                : '#10B981'
+                            }
                           />
                         ))}
                       </Bar>
@@ -544,33 +576,33 @@ export default function ProfitabilityPage() {
               )}
             </div>
 
-            <div className="bg-white border border-[#E2E8E5] rounded-lg p-5">
+            <div className="bg-white dark:bg-[#131A18] border border-[#D1D9D6] dark:border-[#23302C] rounded-lg shadow-sm p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <h2 className="text-base font-semibold text-[#0F1412]">
+                <h2 className="text-base font-semibold text-[#0F1412] dark:text-[#F1F5F3]">
                   {t('profitability.marginChartTitle')}
                 </h2>
-                <span className="text-xs font-medium text-[#DC2626]">
+                <span className="text-xs font-medium text-[#DC2626] dark:text-[#EF4444]">
                   {t('profitability.minThreshold', { pct: minMargin.toFixed(1) })}
                 </span>
               </div>
               {loadingCurrent ? (
-                <div className="h-72 flex items-center justify-center text-sm text-[#52605B]">
+                <div className="h-72 flex items-center justify-center text-sm text-[#52605B] dark:text-[#94A39E]">
                   <Loader2 className="h-5 w-5 animate-spin mr-2" />
                   {t('app.loading')}
                 </div>
               ) : chartData.length === 0 ? (
-                <div className="h-72 flex items-center justify-center text-sm text-[#52605B]">
+                <div className="h-72 flex items-center justify-center text-sm text-[#52605B] dark:text-[#94A39E]">
                   {t('app.noData')}
                 </div>
               ) : (
                 <div className="h-72 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chartData} margin={{ top: 8, right: 12, left: 0, bottom: 8 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8E5" vertical={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
                       <XAxis
                         dataKey="name"
-                        tick={{ fill: '#52605B', fontSize: 12 }}
-                        axisLine={{ stroke: '#E2E8E5' }}
+                        tick={{ fill: tickColor, fontSize: 12 }}
+                        axisLine={{ stroke: gridStroke }}
                         tickLine={false}
                       />
                       <YAxis
@@ -579,26 +611,23 @@ export default function ProfitabilityPage() {
                           marginYMax,
                         ]}
                         tickFormatter={(v) => `${v}%`}
-                        tick={{ fill: '#52605B', fontSize: 12 }}
+                        tick={{ fill: tickColor, fontSize: 12 }}
                         axisLine={false}
                         tickLine={false}
                       />
                       <Tooltip
+                        cursor={tooltipCursor}
                         formatter={(value) => [
                           `${Number(value).toFixed(1)}%`,
                           t('profitability.chartMargin'),
                         ]}
-                        contentStyle={{
-                          backgroundColor: '#FFFFFF',
-                          borderColor: '#E2E8E5',
-                          borderRadius: '6px',
-                          fontSize: '12px',
-                        }}
+                        contentStyle={tooltipStyle}
+                        itemStyle={{ color: isDark ? '#F1F5F3' : '#0F1412' }}
                       />
-                      <ReferenceLine y={0} stroke="#E2E8E5" />
+                      <ReferenceLine y={0} stroke={gridStroke} />
                       <ReferenceLine
                         y={minMargin}
-                        stroke="#DC2626"
+                        stroke={isDark ? '#EF4444' : '#DC2626'}
                         strokeDasharray="5 5"
                         strokeWidth={1.5}
                       />
@@ -606,7 +635,15 @@ export default function ProfitabilityPage() {
                         {chartData.map((entry) => (
                           <Cell
                             key={entry.name}
-                            fill={entry.margin >= minMargin ? '#065F46' : '#DC2626'}
+                            fill={
+                              entry.margin >= minMargin
+                                ? isDark
+                                  ? '#10B981'
+                                  : '#065F46'
+                                : isDark
+                                ? '#EF4444'
+                                : '#DC2626'
+                            }
                           />
                         ))}
                       </Bar>
@@ -621,14 +658,14 @@ export default function ProfitabilityPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="bg-white border border-[#E2E8E5] rounded-lg p-5 space-y-3">
-            <h2 className="text-base font-semibold text-[#0F1412]">
+          <div className="bg-white dark:bg-[#131A18] border border-[#D1D9D6] dark:border-[#23302C] rounded-lg shadow-sm p-5 space-y-3">
+            <h2 className="text-base font-semibold text-[#0F1412] dark:text-[#F1F5F3]">
               {t('profitability.archiveTitle')}
             </h2>
 
             {archiveResult && (
-              <div className="flex items-center gap-2 rounded-md border border-[#059669]/30 bg-[#ECFDF5] px-3 py-2 text-sm text-[#064E3B]">
-                <CheckCircle2 className="h-4 w-4 text-[#065F46]" />
+              <div className="flex items-center gap-2 rounded-md border border-[#059669]/30 dark:border-[#10B981]/40 bg-[#ECFDF5] dark:bg-[#10B981]/10 px-3 py-2 text-sm text-[#064E3B] dark:text-[#10B981]">
+                <CheckCircle2 className="h-4 w-4 text-[#065F46] dark:text-[#10B981]" />
                 <span>
                   {t('profitability.archiveSuccess', {
                     routes: archiveResult.archived_routes,
@@ -640,7 +677,7 @@ export default function ProfitabilityPage() {
 
             <form onSubmit={handleArchiveSubmit} className="flex flex-wrap items-end gap-3">
               <div>
-                <label className="block text-sm font-medium text-[#0F1412] mb-1">
+                <label className="block text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] mb-1">
                   {t('profitability.olderThanDays')}
                 </label>
                 <input
@@ -649,14 +686,14 @@ export default function ProfitabilityPage() {
                   required
                   value={olderThanDays}
                   onChange={(e) => setOlderThanDays(e.target.value)}
-                  className="w-40 rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+                  className="w-40 rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={archiving}
-                className="inline-flex items-center gap-2 rounded-md bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-md bg-[#065F46] dark:bg-[#059669] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] dark:hover:bg-[#10B981] disabled:opacity-60"
               >
                 <Archive className="h-4 w-4" />
                 {archiving ? t('profitability.archiving') : t('profitability.archiveBtn')}
@@ -664,19 +701,19 @@ export default function ProfitabilityPage() {
             </form>
           </div>
 
-          <div className="bg-white border border-[#E2E8E5] rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-white dark:bg-[#131A18] border border-[#D1D9D6] dark:border-[#23302C] rounded-lg shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <input
                 type="date"
                 value={archiveDate}
                 onChange={(e) => setArchiveDate(e.target.value)}
-                className="rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+                className="rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
               />
               {archiveDate && (
                 <button
                   type="button"
                   onClick={() => setArchiveDate('')}
-                  className="rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] hover:bg-[#F8FAF9]"
+                  className="rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] hover:bg-[#F4F7F6] dark:hover:bg-[#1A2421]"
                 >
                   {t('app.reset')}
                 </button>
@@ -687,10 +724,10 @@ export default function ProfitabilityPage() {
               type="button"
               onClick={loadArchive}
               disabled={loadingArchive}
-              className="inline-flex items-center gap-2 rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] hover:bg-[#F4F7F6] dark:hover:bg-[#1A2421] disabled:opacity-60"
             >
               <RefreshCw
-                className={`h-4 w-4 text-[#52605B] ${loadingArchive ? 'animate-spin' : ''}`}
+                className={`h-4 w-4 text-[#52605B] dark:text-[#94A39E] ${loadingArchive ? 'animate-spin' : ''}`}
               />
               {t('app.refresh')}
             </button>

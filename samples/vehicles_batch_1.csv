@@ -1,0 +1,9 @@
+plate_number,model_name,max_weight_kg,max_volume_m3,fuel_consumption_l_100km,cost_per_km,status,is_external
+АА 3142 КВ,Mercedes-Benz Sprinter 516,2200,14.5,11.2,15.5,available,false
+КА 6281 ВТ,Ford Transit 350L,1600,11.5,9.6,13.8,available,false
+АІ 1947 СР,Iveco Daily 65C18,3500,19.0,13.8,18.0,available,false
+КА 7405 МН,MAN TGL 8.190,5200,32.0,18.5,22.5,available,false
+АА 8539 ЕТ,DAF LF 210,8000,40.0,22.0,27.0,available,false
+КІ 4028 АХ,Renault Master L3H2,1800,12.8,9.4,14.2,available,false
+АІ 5712 КА,Volvo FL 250,9500,44.0,23.5,29.0,available,true
+КА 9364 ІР,Isuzu NPR 75,4500,24.0,15.5,19.8,available,true

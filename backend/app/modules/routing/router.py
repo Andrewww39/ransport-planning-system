@@ -20,6 +20,7 @@ from app.modules.routing.schemas import (
 )
 from app.modules.routing.service import (
     approve_route,
+    archive_route,
     assign_external_vehicle,
     delete_draft_route,
     get_route_detail,
@@ -87,6 +88,11 @@ async def approve(
 def cancel_draft_route(route_id: int, db: Session = Depends(get_db)):
     delete_draft_route(db, route_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/routes/{route_id}/archive", response_model=RouteDetailOut)
+def archive_single_route(route_id: int, db: Session = Depends(get_db)):
+    return archive_route(db, route_id)
 
 
 @router.post("/unallocated/{order_id}/wait", response_model=OrderOut)

@@ -8,6 +8,7 @@ from app.modules.analytics.schemas import (
     ArchiveRequest,
     ArchiveResponse,
     DashboardKPI,
+    MonthlyRevenueItem,
     RouteProfitabilityItem,
     SystemSettingsOut,
     SystemSettingsUpdate,
@@ -15,6 +16,7 @@ from app.modules.analytics.schemas import (
 from app.modules.analytics.service import (
     archive_completed_routes,
     get_dashboard_kpi,
+    get_monthly_revenue,
     get_profitability_report,
     get_system_settings,
     update_system_settings,
@@ -74,3 +76,8 @@ def list_archived_routes(
     db: Session = Depends(get_db),
 ):
     return get_profitability_report(db, planned_date=planned_date, status_filter=RouteStatus.ARCHIVED)
+
+
+@router.get("/monthly-revenue", response_model=list[MonthlyRevenueItem])
+def monthly_revenue(db: Session = Depends(get_db)):
+    return get_monthly_revenue(db, months=6)

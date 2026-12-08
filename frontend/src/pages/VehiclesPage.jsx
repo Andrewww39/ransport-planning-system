@@ -216,7 +216,7 @@ export default function VehiclesPage() {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 rounded-md bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857]"
+            className="inline-flex items-center gap-2 rounded-md bg-[#065F46] dark:bg-[#059669] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] dark:hover:bg-[#10B981]"
           >
             <Plus className="h-4 w-4" />
             {t('vehicles.addBtn')}
@@ -228,9 +228,9 @@ export default function VehiclesPage() {
               setImportResult(null);
               setImportOpen(true);
             }}
-            className="inline-flex items-center gap-2 rounded-md border border-[#CBD5D0] bg-white px-4 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
+            className="inline-flex items-center gap-2 rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#131A18] px-4 py-2 text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] shadow-sm hover:bg-[#F4F7F6] dark:hover:bg-[#1A2421]"
           >
-            <Upload className="h-4 w-4 text-[#065F46]" />
+            <Upload className="h-4 w-4 text-[#065F46] dark:text-[#10B981]" />
             {t('vehicles.importBtn')}
           </button>
         </div>
@@ -239,15 +239,17 @@ export default function VehiclesPage() {
           type="button"
           onClick={loadData}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9] disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#131A18] px-3 py-2 text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] shadow-sm hover:bg-[#F4F7F6] dark:hover:bg-[#1A2421] disabled:opacity-60"
         >
-          <RefreshCw className={`h-4 w-4 text-[#52605B] ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw
+            className={`h-4 w-4 text-[#52605B] dark:text-[#94A39E] ${loading ? 'animate-spin' : ''}`}
+          />
           {t('app.refresh')}
         </button>
       </div>
 
       {error && (
-        <div className="flex items-center justify-between gap-2 rounded-md border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm text-[#DC2626]">
+        <div className="flex items-center justify-between gap-2 rounded-md border border-[#FECACA] dark:border-[#EF4444]/40 bg-[#FEF2F2] dark:bg-[#EF4444]/10 px-4 py-3 text-sm text-[#DC2626] dark:text-[#EF4444]">
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -258,11 +260,11 @@ export default function VehiclesPage() {
         </div>
       )}
 
-      <div className="bg-white border border-[#E2E8E5] rounded-lg p-4 flex flex-wrap items-center gap-3">
+      <div className="bg-white dark:bg-[#131A18] border border-[#D1D9D6] dark:border-[#23302C] rounded-lg shadow-sm p-4 flex flex-wrap items-center gap-3">
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+          className="rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
         >
           <option value="all">{t('vehicles.allStatuses')}</option>
           {VEHICLE_STATUSES.map((st) => (
@@ -275,7 +277,7 @@ export default function VehiclesPage() {
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
-          className="rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+          className="rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
         >
           <option value="all">{t('vehicles.allTypes')}</option>
           <option value="false">{t('vehicles.ownType')}</option>
@@ -291,7 +293,7 @@ export default function VehiclesPage() {
               setSortDir(next === 'status' || next === 'id' ? 'asc' : 'desc');
             }}
             aria-label={t('app.sortBy')}
-            className="rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+            className="rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
           >
             <option value="id">{t('vehicles.sortDefault')}</option>
             <option value="status">{t('vehicles.sortStatus')}</option>
@@ -303,7 +305,7 @@ export default function VehiclesPage() {
             type="button"
             onClick={() => setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'))}
             title={sortDir === 'asc' ? t('app.sortAsc') : t('app.sortDesc')}
-            className="p-2 rounded-md border border-[#CBD5D0] bg-white text-[#065F46] hover:bg-[#ECFDF5]"
+            className="p-2 rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] text-[#065F46] dark:text-[#10B981] hover:bg-[#ECFDF5] dark:hover:bg-[#1A2421]"
           >
             {sortDir === 'asc' ? (
               <ArrowUp className="h-4 w-4" />
@@ -322,17 +324,17 @@ export default function VehiclesPage() {
               setSortBy('id');
               setSortDir('asc');
             }}
-            className="rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] hover:bg-[#F8FAF9]"
+            className="rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] hover:bg-[#F4F7F6] dark:hover:bg-[#1A2421]"
           >
             {t('app.reset')}
           </button>
         )}
       </div>
 
-      <div className="bg-white border border-[#E2E8E5] rounded-lg overflow-hidden">
+      <div className="bg-white dark:bg-[#131A18] border border-[#D1D9D6] dark:border-[#23302C] rounded-lg shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#F8FAF9] border-b border-[#E2E8E5] text-[#52605B]">
+            <thead className="bg-[#F4F7F6] dark:bg-[#0E1412] border-b border-[#D1D9D6] dark:border-[#23302C] text-[#52605B] dark:text-[#94A39E]">
               <tr>
                 <th className="px-4 py-3 font-medium">{t('vehicles.colPlate')}</th>
                 <th className="px-4 py-3 font-medium">{t('vehicles.colModel')}</th>
@@ -363,50 +365,50 @@ export default function VehiclesPage() {
                 <th className="px-4 py-3 font-medium text-right">{t('app.actions')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8E5]">
+            <tbody className="divide-y divide-[#D1D9D6] dark:divide-[#23302C]">
               {loading ? (
                 <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-[#52605B]">
+                  <td colSpan={9} className="px-4 py-8 text-center text-[#52605B] dark:text-[#94A39E]">
                     <Loader2 className="h-5 w-5 animate-spin inline-block mr-2" />
                     {t('app.loading')}
                   </td>
                 </tr>
               ) : sortedVehicles.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-[#52605B]">
+                  <td colSpan={9} className="px-4 py-8 text-center text-[#52605B] dark:text-[#94A39E]">
                     {t('app.noData')}
                   </td>
                 </tr>
               ) : (
                 sortedVehicles.map((v) => (
-                  <tr key={v.id} className="hover:bg-[#F8FAF9]">
-                    <td className="px-4 py-3 font-medium text-[#0F1412] whitespace-nowrap">
+                  <tr key={v.id} className="hover:bg-[#F4F7F6] dark:hover:bg-[#192320]">
+                    <td className="px-4 py-3 font-medium text-[#0F1412] dark:text-[#F1F5F3] whitespace-nowrap">
                       {v.plate_number}
                     </td>
-                    <td className="px-4 py-3 text-[#0F1412]">{v.model_name}</td>
-                    <td className="px-4 py-3 text-[#52605B] whitespace-nowrap">
+                    <td className="px-4 py-3 text-[#0F1412] dark:text-[#F1F5F3]">{v.model_name}</td>
+                    <td className="px-4 py-3 text-[#52605B] dark:text-[#94A39E] whitespace-nowrap">
                       {v.is_external ? t('vehicles.externalType') : t('vehicles.ownType')}
                     </td>
-                    <td className="px-4 py-3 text-[#0F1412] whitespace-nowrap">
+                    <td className="px-4 py-3 text-[#0F1412] dark:text-[#F1F5F3] whitespace-nowrap">
                       {v.max_weight_kg} {t('app.kg')} / {v.max_volume_m3} {t('app.m3')}
                     </td>
-                    <td className="px-4 py-3 text-[#0F1412] whitespace-nowrap">
+                    <td className="px-4 py-3 text-[#0F1412] dark:text-[#F1F5F3] whitespace-nowrap">
                       {v.fuel_consumption_l_100km} {t('app.l100km')}
                     </td>
-                    <td className="px-4 py-3 text-[#0F1412] whitespace-nowrap">
+                    <td className="px-4 py-3 text-[#0F1412] dark:text-[#F1F5F3] whitespace-nowrap">
                       {formatMoney(v.cost_per_km)} {t('app.currency')}
                     </td>
-                    <td className="px-4 py-3 text-[#52605B]">
+                    <td className="px-4 py-3 text-[#52605B] dark:text-[#94A39E]">
                       {v.driver_id ? driverMap[v.driver_id] || `#${v.driver_id}` : t('vehicles.noDriver')}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       <span
                         className={`font-medium ${
                           v.status === 'available'
-                            ? 'text-[#059669]'
+                            ? 'text-[#059669] dark:text-[#10B981]'
                             : v.status === 'maintenance'
-                            ? 'text-[#DC2626]'
-                            : 'text-[#0F1412]'
+                            ? 'text-[#DC2626] dark:text-[#EF4444]'
+                            : 'text-[#0F1412] dark:text-[#F1F5F3]'
                         }`}
                       >
                         {t(`vehicles.statuses.${v.status}`, { defaultValue: v.status })}
@@ -418,7 +420,7 @@ export default function VehiclesPage() {
                           type="button"
                           onClick={() => openEditModal(v)}
                           title={t('app.edit')}
-                          className="p-1.5 rounded border border-[#E2E8E5] text-[#0F1412] hover:bg-[#F8FAF9]"
+                          className="p-1.5 rounded border border-[#D1D9D6] dark:border-[#23302C] text-[#0F1412] dark:text-[#F1F5F3] hover:bg-[#F4F7F6] dark:hover:bg-[#1A2421]"
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
@@ -426,7 +428,7 @@ export default function VehiclesPage() {
                           type="button"
                           onClick={() => setDeleteTarget(v)}
                           title={t('app.delete')}
-                          className="p-1.5 rounded border border-[#E2E8E5] text-[#DC2626] hover:bg-[#FEF2F2]"
+                          className="p-1.5 rounded border border-[#D1D9D6] dark:border-[#23302C] text-[#DC2626] dark:text-[#EF4444] hover:bg-[#FEF2F2] dark:hover:bg-[#EF4444]/10"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -441,16 +443,16 @@ export default function VehiclesPage() {
       </div>
 
       {formOpen && (
-        <div className="fixed inset-0 z-50 bg-[#0D1110]/50 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-white border border-[#E2E8E5] rounded-lg p-6 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-[#0D1110]/50 dark:bg-black/70 flex items-center justify-center p-4">
+          <div className="w-full max-w-lg bg-white dark:bg-[#131A18] border border-[#D1D9D6] dark:border-[#23302C] rounded-lg shadow-sm p-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-semibold text-[#0F1412]">
+              <h2 className="text-base font-semibold text-[#0F1412] dark:text-[#F1F5F3]">
                 {editingVehicle ? t('vehicles.editTitle') : t('vehicles.createTitle')}
               </h2>
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
-                className="p-1 text-[#52605B] hover:text-[#0F1412]"
+                className="p-1 text-[#52605B] dark:text-[#94A39E] hover:text-[#0F1412] dark:hover:text-[#F1F5F3]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -459,7 +461,7 @@ export default function VehiclesPage() {
             <form onSubmit={handleSave} className="space-y-3.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-[#0F1412] mb-1">
+                  <label className="block text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] mb-1">
                     {t('vehicles.plateNumber')}
                   </label>
                   <input
@@ -470,11 +472,11 @@ export default function VehiclesPage() {
                     onChange={(e) =>
                       setFormData((p) => ({ ...p, plate_number: e.target.value }))
                     }
-                    className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+                    className="w-full rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#0F1412] mb-1">
+                  <label className="block text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] mb-1">
                     {t('vehicles.modelName')}
                   </label>
                   <input
@@ -483,14 +485,14 @@ export default function VehiclesPage() {
                     minLength={2}
                     value={formData.model_name}
                     onChange={(e) => setFormData((p) => ({ ...p, model_name: e.target.value }))}
-                    className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+                    className="w-full rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-[#0F1412] mb-1">
+                  <label className="block text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] mb-1">
                     {t('vehicles.maxWeightKg')}
                   </label>
                   <input
@@ -502,11 +504,11 @@ export default function VehiclesPage() {
                     onChange={(e) =>
                       setFormData((p) => ({ ...p, max_weight_kg: e.target.value }))
                     }
-                    className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+                    className="w-full rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#0F1412] mb-1">
+                  <label className="block text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] mb-1">
                     {t('vehicles.maxVolumeM3')}
                   </label>
                   <input
@@ -518,14 +520,14 @@ export default function VehiclesPage() {
                     onChange={(e) =>
                       setFormData((p) => ({ ...p, max_volume_m3: e.target.value }))
                     }
-                    className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+                    className="w-full rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-[#0F1412] mb-1">
+                  <label className="block text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] mb-1">
                     {t('vehicles.fuelConsumption')}
                   </label>
                   <input
@@ -537,11 +539,11 @@ export default function VehiclesPage() {
                     onChange={(e) =>
                       setFormData((p) => ({ ...p, fuel_consumption_l_100km: e.target.value }))
                     }
-                    className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+                    className="w-full rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#0F1412] mb-1">
+                  <label className="block text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] mb-1">
                     {t('vehicles.costPerKm')}
                   </label>
                   <input
@@ -551,20 +553,20 @@ export default function VehiclesPage() {
                     required
                     value={formData.cost_per_km}
                     onChange={(e) => setFormData((p) => ({ ...p, cost_per_km: e.target.value }))}
-                    className="w-full rounded-md border border-[#CBD5D0] px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+                    className="w-full rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-[#0F1412] mb-1">
+                  <label className="block text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] mb-1">
                     {t('vehicles.status')}
                   </label>
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData((p) => ({ ...p, status: e.target.value }))}
-                    className="w-full rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+                    className="w-full rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
                   >
                     {VEHICLE_STATUSES.map((st) => (
                       <option key={st} value={st}>
@@ -574,13 +576,13 @@ export default function VehiclesPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#0F1412] mb-1">
+                  <label className="block text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] mb-1">
                     {t('vehicles.driver')}
                   </label>
                   <select
                     value={formData.driver_id}
                     onChange={(e) => setFormData((p) => ({ ...p, driver_id: e.target.value }))}
-                    className="w-full rounded-md border border-[#CBD5D0] bg-white px-3 py-2 text-sm text-[#0F1412] focus:border-[#065F46] focus:outline-none"
+                    className="w-full rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
                   >
                     <option value="">{t('vehicles.noDriver')}</option>
                     {drivers.map((d) => (
@@ -592,12 +594,12 @@ export default function VehiclesPage() {
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 pt-1 text-sm text-[#0F1412] cursor-pointer">
+              <label className="flex items-center gap-2 pt-1 text-sm text-[#0F1412] dark:text-[#F1F5F3] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={formData.is_external}
                   onChange={(e) => setFormData((p) => ({ ...p, is_external: e.target.checked }))}
-                  className="h-4 w-4 rounded border-[#CBD5D0] accent-[#065F46] focus:ring-0"
+                  className="h-4 w-4 rounded border-[#CBD5D0] dark:border-[#2A3833] accent-[#065F46] dark:accent-[#10B981] focus:ring-0"
                 />
                 <span>{t('vehicles.isExternal')}</span>
               </label>
@@ -606,14 +608,14 @@ export default function VehiclesPage() {
                 <button
                   type="button"
                   onClick={() => setFormOpen(false)}
-                  className="rounded-md border border-[#CBD5D0] bg-white px-4 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
+                  className="rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-4 py-2 text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] hover:bg-[#F4F7F6] dark:hover:bg-[#1A2421]"
                 >
                   {t('app.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-md bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-60"
+                  className="rounded-md bg-[#065F46] dark:bg-[#059669] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] dark:hover:bg-[#10B981] disabled:opacity-60"
                 >
                   {saving ? t('app.saving') : t('app.save')}
                 </button>
@@ -624,16 +626,16 @@ export default function VehiclesPage() {
       )}
 
       {importOpen && (
-        <div className="fixed inset-0 z-50 bg-[#0D1110]/50 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-white border border-[#E2E8E5] rounded-lg p-6 max-h-[90vh] overflow-y-auto space-y-4">
+        <div className="fixed inset-0 z-50 bg-[#0D1110]/50 dark:bg-black/70 flex items-center justify-center p-4">
+          <div className="w-full max-w-lg bg-white dark:bg-[#131A18] border border-[#D1D9D6] dark:border-[#23302C] rounded-lg shadow-sm p-6 max-h-[90vh] overflow-y-auto space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-[#0F1412]">
+              <h2 className="text-base font-semibold text-[#0F1412] dark:text-[#F1F5F3]">
                 {t('vehicles.importTitle')}
               </h2>
               <button
                 type="button"
                 onClick={() => setImportOpen(false)}
-                className="p-1 text-[#52605B] hover:text-[#0F1412]"
+                className="p-1 text-[#52605B] dark:text-[#94A39E] hover:text-[#0F1412] dark:hover:text-[#F1F5F3]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -641,14 +643,14 @@ export default function VehiclesPage() {
 
             <form onSubmit={handleImportSubmit} className="space-y-3">
               <div>
-                <label className="block text-sm font-medium text-[#0F1412] mb-1.5">
+                <label className="block text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] mb-1.5">
                   {t('vehicles.importFileLabel')}
                 </label>
                 <input
                   type="file"
                   accept=".csv,.json"
                   onChange={(e) => setImportFile(e.target.files?.[0] || null)}
-                  className="w-full text-sm text-[#0F1412] file:mr-3 file:rounded-md file:border file:border-[#CBD5D0] file:bg-[#F8FAF9] file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-[#0F1412]"
+                  className="w-full text-sm text-[#0F1412] dark:text-[#F1F5F3] file:mr-3 file:rounded-md file:border file:border-[#CBD5D0] dark:file:border-[#2A3833] file:bg-[#F4F7F6] dark:file:bg-[#0E1412] file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-[#0F1412] dark:file:text-[#F1F5F3]"
                 />
               </div>
 
@@ -656,14 +658,14 @@ export default function VehiclesPage() {
                 <button
                   type="button"
                   onClick={() => setImportOpen(false)}
-                  className="rounded-md border border-[#CBD5D0] bg-white px-4 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
+                  className="rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-4 py-2 text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] hover:bg-[#F4F7F6] dark:hover:bg-[#1A2421]"
                 >
                   {t('app.close')}
                 </button>
                 <button
                   type="submit"
                   disabled={!importFile || importing}
-                  className="rounded-md bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] disabled:opacity-50"
+                  className="rounded-md bg-[#065F46] dark:bg-[#059669] px-4 py-2 text-sm font-medium text-white hover:bg-[#047857] dark:hover:bg-[#10B981] disabled:opacity-50"
                 >
                   {importing ? t('vehicles.importing') : t('vehicles.importSubmit')}
                 </button>
@@ -671,24 +673,30 @@ export default function VehiclesPage() {
             </form>
 
             {importResult && (
-              <div className="border-t border-[#E2E8E5] pt-4 space-y-3">
-                <div className="flex items-center gap-2 text-sm font-semibold text-[#0F1412]">
-                  <CheckCircle2 className="h-4 w-4 text-[#065F46]" />
+              <div className="border-t border-[#D1D9D6] dark:border-[#23302C] pt-4 space-y-3">
+                <div className="flex items-center gap-2 text-sm font-semibold text-[#0F1412] dark:text-[#F1F5F3]">
+                  <CheckCircle2 className="h-4 w-4 text-[#065F46] dark:text-[#10B981]" />
                   <span>{t('vehicles.importSummary')}</span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div className="rounded-md border border-[#E2E8E5] bg-[#ECFDF5] p-3">
-                    <p className="text-xs text-[#52605B]">{t('vehicles.importedCount')}</p>
-                    <p className="text-lg font-semibold text-[#065F46] mt-0.5">
+                  <div className="rounded-md border border-[#D1D9D6] dark:border-[#23302C] bg-[#ECFDF5] dark:bg-[#10B981]/10 p-3">
+                    <p className="text-xs text-[#52605B] dark:text-[#94A39E]">
+                      {t('vehicles.importedCount')}
+                    </p>
+                    <p className="text-lg font-semibold text-[#065F46] dark:text-[#10B981] mt-0.5">
                       {importResult.imported_count}
                     </p>
                   </div>
-                  <div className="rounded-md border border-[#E2E8E5] bg-[#F8FAF9] p-3">
-                    <p className="text-xs text-[#52605B]">{t('vehicles.failedCount')}</p>
+                  <div className="rounded-md border border-[#D1D9D6] dark:border-[#23302C] bg-[#F4F7F6] dark:bg-[#0E1412] p-3">
+                    <p className="text-xs text-[#52605B] dark:text-[#94A39E]">
+                      {t('vehicles.failedCount')}
+                    </p>
                     <p
                       className={`text-lg font-semibold mt-0.5 ${
-                        importResult.failed_count > 0 ? 'text-[#DC2626]' : 'text-[#0F1412]'
+                        importResult.failed_count > 0
+                          ? 'text-[#DC2626] dark:text-[#EF4444]'
+                          : 'text-[#0F1412] dark:text-[#F1F5F3]'
                       }`}
                     >
                       {importResult.failed_count}
@@ -697,7 +705,7 @@ export default function VehiclesPage() {
                 </div>
 
                 {importResult.errors?.length > 0 && (
-                  <div className="rounded-md border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#DC2626] space-y-1 max-h-40 overflow-y-auto">
+                  <div className="rounded-md border border-[#FECACA] dark:border-[#EF4444]/40 bg-[#FEF2F2] dark:bg-[#EF4444]/10 p-3 text-xs text-[#DC2626] dark:text-[#EF4444] space-y-1 max-h-40 overflow-y-auto">
                     <p className="font-semibold">{t('vehicles.validationErrors')}:</p>
                     {importResult.errors.map((msg, i) => (
                       <p key={i}>{msg}</p>
@@ -711,19 +719,19 @@ export default function VehiclesPage() {
       )}
 
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 bg-[#0D1110]/50 flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-white border border-[#E2E8E5] rounded-lg p-6">
-            <h2 className="text-base font-semibold text-[#0F1412] mb-2">
+        <div className="fixed inset-0 z-50 bg-[#0D1110]/50 dark:bg-black/70 flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-white dark:bg-[#131A18] border border-[#D1D9D6] dark:border-[#23302C] rounded-lg shadow-sm p-6">
+            <h2 className="text-base font-semibold text-[#0F1412] dark:text-[#F1F5F3] mb-2">
               {t('vehicles.deleteConfirmTitle')}
             </h2>
-            <p className="text-sm text-[#52605B] mb-5">
+            <p className="text-sm text-[#52605B] dark:text-[#94A39E] mb-5">
               {t('vehicles.deleteConfirmText', { plate: deleteTarget.plate_number })}
             </p>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="rounded-md border border-[#CBD5D0] bg-white px-4 py-2 text-sm font-medium text-[#0F1412] hover:bg-[#F8FAF9]"
+                className="rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-4 py-2 text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] hover:bg-[#F4F7F6] dark:hover:bg-[#1A2421]"
               >
                 {t('app.cancel')}
               </button>
@@ -731,7 +739,7 @@ export default function VehiclesPage() {
                 type="button"
                 disabled={deleting}
                 onClick={handleDelete}
-                className="rounded-md bg-[#DC2626] px-4 py-2 text-sm font-medium text-white hover:bg-[#B91C1C] disabled:opacity-60"
+                className="rounded-md bg-[#DC2626] dark:bg-[#EF4444] px-4 py-2 text-sm font-medium text-white hover:bg-[#B91C1C] dark:hover:bg-[#DC2626] disabled:opacity-60"
               >
                 {t('app.delete')}
               </button>

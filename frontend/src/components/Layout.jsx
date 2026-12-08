@@ -10,10 +10,12 @@ import {
   LogOut,
   Map,
   Menu,
+  Moon,
   Navigation,
   Package,
   Route as RouteIcon,
   Settings,
+  Sun,
   Truck,
   User,
   Users,
@@ -21,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
+import { useTheme } from '../context/ThemeContext';
 
 const DISPATCHER_ITEMS = [
   { to: '/dashboard', key: 'nav.dashboard', icon: LayoutDashboard },
@@ -69,6 +72,7 @@ export default function Layout() {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
   const { notifications, unreadCount, markAsRead, markAllRead } = useNotifications();
+  const { isDark, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -109,8 +113,8 @@ export default function Layout() {
         className={({ isActive }) =>
           `flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
             isActive
-              ? 'bg-[#065F46] text-white'
-              : 'text-[#A7B5B0] hover:bg-[#1F2926] hover:text-white'
+              ? 'bg-[#065F46] dark:bg-[#059669] text-white'
+              : 'text-[#A7B5B0] hover:bg-[#1F2926] dark:hover:bg-[#1A2421] hover:text-white'
           }`
         }
       >
@@ -121,20 +125,20 @@ export default function Layout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAF9] text-[#0F1412]">
+    <div className="min-h-screen bg-[#E8ECEB] dark:bg-[#0B0F0E] text-[#0F1412] dark:text-[#F1F5F3]">
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-30 bg-[#0D1110]/50 lg:hidden"
+          className="fixed inset-0 z-30 bg-[#0D1110]/50 dark:bg-black/70 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-60 bg-[#0D1110] text-white flex flex-col transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-60 bg-[#0D1110] dark:bg-[#060908] dark:border-r dark:border-[#1A2421] text-white flex flex-col transition-transform duration-200 lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="h-14 px-4 flex items-center justify-between border-b border-[#1F2926]">
+        <div className="h-14 px-4 flex items-center justify-between border-b border-[#1F2926] dark:border-[#1A2421]">
           <Link
             to="/home"
             className="flex items-center gap-2.5 text-white font-semibold text-base hover:text-[#ECFDF5] transition-colors"
@@ -155,29 +159,45 @@ export default function Layout() {
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
           {primaryItems.map(renderNavLink)}
           {adminItems.length > 0 && (
-            <div className="pt-3 mt-3 border-t border-[#1F2926] space-y-1">
+            <div className="pt-3 mt-3 border-t border-[#1F2926] dark:border-[#1A2421] space-y-1">
               {adminItems.map(renderNavLink)}
             </div>
           )}
         </nav>
 
-        <div className="px-4 py-3 border-t border-[#1F2926] text-xs text-[#8E9E98]">
-          {t(`roles.${user?.role}`)}
+        <div className="px-3 py-3 border-t border-[#1F2926] dark:border-[#1A2421] space-y-2.5">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium text-[#A7B5B0] hover:bg-[#1F2926] dark:hover:bg-[#1A2421] hover:text-white transition-colors"
+          >
+            {isDark ? (
+              <Sun className="h-4 w-4 shrink-0 text-[#10B981]" />
+            ) : (
+              <Moon className="h-4 w-4 shrink-0 text-[#10B981]" />
+            )}
+            <span>{isDark ? t('theme.light') : t('theme.dark')}</span>
+          </button>
+          <div className="px-3 text-xs text-[#8E9E98] dark:text-[#94A39E]">
+            {t(`roles.${user?.role}`)}
+          </div>
         </div>
       </aside>
 
       <div className="lg:pl-60 min-h-screen flex flex-col">
-        <header className="sticky top-0 z-20 h-14 bg-white border-b border-[#E2E8E5] px-4 lg:px-6 flex items-center justify-between">
+        <header className="sticky top-0 z-20 h-14 bg-white dark:bg-[#131A18] border-b border-[#D1D9D6] dark:border-[#23302C] shadow-sm px-4 lg:px-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-1.5 rounded-md border border-[#E2E8E5] text-[#0F1412] hover:bg-[#F8FAF9]"
+              className="lg:hidden p-1.5 rounded-md border border-[#D1D9D6] dark:border-[#23302C] text-[#0F1412] dark:text-[#F1F5F3] hover:bg-[#F4F7F6] dark:hover:bg-[#1A2421]"
               aria-label="Menu"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <h1 className="text-base font-semibold text-[#0F1412]">{t(titleKey)}</h1>
+            <h1 className="text-base font-semibold text-[#0F1412] dark:text-[#F1F5F3]">
+              {t(titleKey)}
+            </h1>
           </div>
 
           <div className="flex items-center gap-3">
@@ -185,37 +205,37 @@ export default function Layout() {
               <button
                 type="button"
                 onClick={() => setNotifOpen((prev) => !prev)}
-                className="relative p-2 rounded-md border border-[#E2E8E5] bg-white text-[#0F1412] hover:bg-[#F8FAF9]"
+                className="relative p-2 rounded-md border border-[#D1D9D6] dark:border-[#23302C] bg-white dark:bg-[#0E1412] text-[#0F1412] dark:text-[#F1F5F3] hover:bg-[#F4F7F6] dark:hover:bg-[#1A2421]"
                 aria-label={t('notifications.title')}
               >
                 <Bell className="h-4 w-4" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded bg-[#DC2626] text-white text-[11px] font-medium flex items-center justify-center">
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded bg-[#DC2626] dark:bg-[#EF4444] text-white text-[11px] font-medium flex items-center justify-center">
                     {unreadCount > 99 ? '99+' : unreadCount}
                   </span>
                 )}
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 bg-white border border-[#E2E8E5] rounded-md shadow-sm z-30">
-                  <div className="px-3.5 py-2.5 border-b border-[#E2E8E5] flex items-center justify-between">
-                    <span className="text-sm font-semibold text-[#0F1412]">
+                <div className="absolute right-0 mt-2 w-80 bg-white dark:bg-[#131A18] border border-[#D1D9D6] dark:border-[#23302C] rounded-md shadow-sm z-30">
+                  <div className="px-3.5 py-2.5 border-b border-[#D1D9D6] dark:border-[#23302C] flex items-center justify-between">
+                    <span className="text-sm font-semibold text-[#0F1412] dark:text-[#F1F5F3]">
                       {t('notifications.title')}
                     </span>
                     {unreadCount > 0 && (
                       <button
                         type="button"
                         onClick={markAllRead}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#065F46] hover:text-[#047857]"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#065F46] dark:text-[#10B981] hover:text-[#047857] dark:hover:text-[#059669]"
                       >
                         <CheckCheck className="h-3.5 w-3.5" />
                         {t('notifications.markAllRead')}
                       </button>
                     )}
                   </div>
-                  <div className="max-h-80 overflow-y-auto divide-y divide-[#E2E8E5]">
+                  <div className="max-h-80 overflow-y-auto divide-y divide-[#D1D9D6] dark:divide-[#23302C]">
                     {notifications.length === 0 ? (
-                      <p className="px-3.5 py-6 text-center text-sm text-[#52605B]">
+                      <p className="px-3.5 py-6 text-center text-sm text-[#52605B] dark:text-[#94A39E]">
                         {t('notifications.empty')}
                       </p>
                     ) : (
@@ -228,24 +248,30 @@ export default function Layout() {
                               markAsRead(n.id);
                             }
                           }}
-                          className={`w-full text-left px-3.5 py-2.5 hover:bg-[#F8FAF9] transition-colors ${
-                            n.is_read ? 'bg-white' : 'bg-[#ECFDF5]'
+                          className={`w-full text-left px-3.5 py-2.5 hover:bg-[#F4F7F6] dark:hover:bg-[#1A2421] transition-colors ${
+                            n.is_read
+                              ? 'bg-white dark:bg-[#131A18]'
+                              : 'bg-[#ECFDF5] dark:bg-[#10B981]/10'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
                             <span
                               className={`text-sm ${
-                                n.is_read ? 'font-normal text-[#0F1412]' : 'font-semibold text-[#0F1412]'
+                                n.is_read
+                                  ? 'font-normal text-[#0F1412] dark:text-[#F1F5F3]'
+                                  : 'font-semibold text-[#0F1412] dark:text-[#F1F5F3]'
                               }`}
                             >
                               {n.title}
                             </span>
                             {!n.is_read && (
-                              <span className="mt-1.5 h-2 w-2 rounded-full bg-[#065F46] shrink-0" />
+                              <span className="mt-1.5 h-2 w-2 rounded-full bg-[#065F46] dark:bg-[#10B981] shrink-0" />
                             )}
                           </div>
-                          <p className="text-xs text-[#52605B] mt-0.5">{n.message}</p>
-                          <p className="text-[11px] text-[#52605B] mt-1">
+                          <p className="text-xs text-[#52605B] dark:text-[#94A39E] mt-0.5">
+                            {n.message}
+                          </p>
+                          <p className="text-[11px] text-[#52605B] dark:text-[#94A39E] mt-1">
                             {formatNotifTime(n.created_at)}
                           </p>
                         </button>
@@ -258,19 +284,19 @@ export default function Layout() {
 
             <Link
               to="/profile"
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-[#E2E8E5] bg-white text-sm text-[#0F1412] hover:bg-[#F8FAF9]"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-[#D1D9D6] dark:border-[#23302C] bg-white dark:bg-[#0E1412] text-sm text-[#0F1412] dark:text-[#F1F5F3] hover:bg-[#F4F7F6] dark:hover:bg-[#1A2421]"
             >
-              <User className="h-4 w-4 text-[#52605B]" />
+              <User className="h-4 w-4 text-[#52605B] dark:text-[#94A39E]" />
               <span className="hidden sm:inline max-w-[160px] truncate">{user?.full_name}</span>
             </Link>
 
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#E2E8E5] bg-white text-sm text-[#0F1412] hover:bg-[#F8FAF9]"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#D1D9D6] dark:border-[#23302C] bg-white dark:bg-[#0E1412] text-sm text-[#0F1412] dark:text-[#F1F5F3] hover:bg-[#F4F7F6] dark:hover:bg-[#1A2421]"
               title={t('nav.logout')}
             >
-              <LogOut className="h-4 w-4 text-[#52605B]" />
+              <LogOut className="h-4 w-4 text-[#52605B] dark:text-[#94A39E]" />
               <span className="hidden md:inline">{t('nav.logout')}</span>
             </button>
           </div>

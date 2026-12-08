@@ -14,6 +14,7 @@ from app.modules.orders.models import (
     VehicleStatus,
 )
 from app.modules.routing import models as routing_models  # noqa: F401
+from app.seed_archive import seed_archive
 
 
 def hash_password(raw: str) -> str:
@@ -398,6 +399,7 @@ def seed() -> None:
 
         db.commit()
         print("Seed completed successfully.")
+        seed_archive(db)
     finally:
         db.close()
 

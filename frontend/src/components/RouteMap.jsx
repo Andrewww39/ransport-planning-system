@@ -62,7 +62,9 @@ export default function RouteMap({ depot, stops, geometry, heightClass = 'h-[520
   const depotIcon = useMemo(() => createDepotIcon(), []);
 
   return (
-    <div className={`relative z-0 ${heightClass} w-full rounded-md overflow-hidden border border-[#E2E8E5]`}>
+    <div
+      className={`relative z-0 ${heightClass} w-full rounded-md overflow-hidden border border-[#D1D9D6] dark:border-[#23302C]`}
+    >
       <MapContainer
         center={depotPos || DEFAULT_CENTER}
         zoom={12}
