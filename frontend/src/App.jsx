@@ -70,7 +70,7 @@ export default function App() {
             <Route
               path="/dashboard"
               element={
-                <ProtectedRoute allowedRoles={['admin', 'dispatcher']}>
+                <ProtectedRoute allowedRoles={['dispatcher']}>
                   <DashboardPage />
                 </ProtectedRoute>
               }
@@ -78,7 +78,7 @@ export default function App() {
             <Route
               path="/orders"
               element={
-                <ProtectedRoute allowedRoles={['admin', 'dispatcher']}>
+                <ProtectedRoute allowedRoles={['dispatcher']}>
                   <OrdersPage />
                 </ProtectedRoute>
               }
@@ -86,7 +86,7 @@ export default function App() {
             <Route
               path="/vehicles"
               element={
-                <ProtectedRoute allowedRoles={['admin', 'dispatcher']}>
+                <ProtectedRoute allowedRoles={['dispatcher']}>
                   <VehiclesPage />
                 </ProtectedRoute>
               }
@@ -94,7 +94,7 @@ export default function App() {
             <Route
               path="/planning"
               element={
-                <ProtectedRoute allowedRoles={['admin', 'dispatcher']}>
+                <ProtectedRoute allowedRoles={['dispatcher']}>
                   <PlanningPage />
                 </ProtectedRoute>
               }
@@ -102,7 +102,7 @@ export default function App() {
             <Route
               path="/routes"
               element={
-                <ProtectedRoute allowedRoles={['admin', 'dispatcher']}>
+                <ProtectedRoute allowedRoles={['dispatcher']}>
                   <RoutesPage />
                 </ProtectedRoute>
               }
@@ -110,7 +110,7 @@ export default function App() {
             <Route
               path="/routes/:id"
               element={
-                <ProtectedRoute allowedRoles={['admin', 'dispatcher']}>
+                <ProtectedRoute allowedRoles={['dispatcher']}>
                   <RouteDetailPage />
                 </ProtectedRoute>
               }
@@ -118,7 +118,7 @@ export default function App() {
             <Route
               path="/profitability"
               element={
-                <ProtectedRoute allowedRoles={['admin', 'dispatcher']}>
+                <ProtectedRoute allowedRoles={['dispatcher']}>
                   <ProfitabilityPage />
                 </ProtectedRoute>
               }

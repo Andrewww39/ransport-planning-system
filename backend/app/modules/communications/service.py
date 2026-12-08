@@ -62,7 +62,7 @@ async def notify_dispatchers(
         db.scalars(
             select(User).where(
                 User.is_active.is_(True),
-                User.role.in_([UserRole.DISPATCHER, UserRole.ADMIN]),
+                User.role == UserRole.DISPATCHER,
             )
         ).all()
     )

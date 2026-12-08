@@ -22,14 +22,14 @@ from app.modules.orders.schemas import (
 from app.modules.orders.service import MAX_IMPORT_BYTES, import_orders
 from app.modules.routing.models import RouteStop
 
-router = APIRouter(
-    prefix="/api/orders",
-    tags=["Orders"],
-    dependencies=[Depends(require_role(UserRole.DISPATCHER, UserRole.ADMIN))],
+router = APIRouter(prefix="/api/orders", tags=["Orders"])
+
+
+@router.get(
+    "/",
+    response_model=OrderListResponse,
+    dependencies=[Depends(require_role(UserRole.DISPATCHER))],
 )
-
-
-@router.get("/", response_model=OrderListResponse)
 def list_orders(
     status_filter: OrderStatus | None = Query(default=None, alias="status"),
     cargo_category: str | None = None,
@@ -88,7 +88,12 @@ def list_orders(
     )
 
 
-@router.post("/", response_model=OrderOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/",
+    response_model=OrderOut,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_role(UserRole.DISPATCHER))],
+)
 def create_order(data: OrderCreate, db: Session = Depends(get_db)):
     lat = data.latitude
     lon = data.longitude
@@ -119,7 +124,11 @@ def create_order(data: OrderCreate, db: Session = Depends(get_db)):
     return order
 
 
-@router.post("/import", response_model=ImportResult)
+@router.post(
+    "/import",
+    response_model=ImportResult,
+    dependencies=[Depends(require_role(UserRole.DISPATCHER))],
+)
 async def import_orders_file(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
@@ -128,7 +137,11 @@ async def import_orders_file(
     return import_orders(db, file.filename or "", content)
 
 
-@router.get("/compatibility", response_model=list[CompatibilityOut])
+@router.get(
+    "/compatibility",
+    response_model=list[CompatibilityOut],
+    dependencies=[Depends(require_role(UserRole.DISPATCHER, UserRole.ADMIN))],
+)
 def list_compatibility_rules(db: Session = Depends(get_db)):
     return list(db.scalars(select(CargoCompatibility).order_by(CargoCompatibility.id.asc())).all())
 
@@ -190,7 +203,11 @@ def delete_compatibility_rule(rule_id: int, db: Session = Depends(get_db)):
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.get("/{order_id}", response_model=OrderOut)
+@router.get(
+    "/{order_id}",
+    response_model=OrderOut,
+    dependencies=[Depends(require_role(UserRole.DISPATCHER))],
+)
 def get_order(order_id: int, db: Session = Depends(get_db)):
     order = db.get(Order, order_id)
     if order is None:
@@ -198,7 +215,11 @@ def get_order(order_id: int, db: Session = Depends(get_db)):
     return order
 
 
-@router.patch("/{order_id}", response_model=OrderOut)
+@router.patch(
+    "/{order_id}",
+    response_model=OrderOut,
+    dependencies=[Depends(require_role(UserRole.DISPATCHER))],
+)
 def update_order(order_id: int, data: OrderUpdate, db: Session = Depends(get_db)):
     order = db.get(Order, order_id)
     if order is None:
@@ -235,7 +256,11 @@ def update_order(order_id: int, data: OrderUpdate, db: Session = Depends(get_db)
     return order
 
 
-@router.patch("/{order_id}/location", response_model=OrderOut)
+@router.patch(
+    "/{order_id}/location",
+    response_model=OrderOut,
+    dependencies=[Depends(require_role(UserRole.DISPATCHER))],
+)
 def update_order_location(
     order_id: int,
     data: OrderLocationUpdate,
@@ -251,7 +276,11 @@ def update_order_location(
     return order
 
 
-@router.delete("/{order_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{order_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_role(UserRole.DISPATCHER))],
+)
 def delete_order(order_id: int, db: Session = Depends(get_db)):
     order = db.get(Order, order_id)
     if order is None:

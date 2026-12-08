@@ -24,7 +24,7 @@ export default function HomePage() {
   const [stats, setStats] = useState({
     kpi: null,
     settings: null,
-    usersCount: null,
+    activeUsersCount: null,
     activeKeysCount: null,
     driverActiveCount: null,
   });
@@ -49,24 +49,34 @@ export default function HomePage() {
         return;
       }
 
-      const requests = [
-        api.get('/analytics/kpi').catch(() => null),
-        api.get('/analytics/settings').catch(() => null),
-      ];
       if (role === 'admin') {
-        requests.push(
+        const [usersRes, keysRes, settingsRes] = await Promise.all([
           api.get('/admin/users').catch(() => null),
-          api.get('/admin/keys', { params: { status_filter: 'active' } }).catch(() => null)
-        );
+          api.get('/admin/keys', { params: { status_filter: 'active' } }).catch(() => null),
+          api.get('/analytics/settings').catch(() => null),
+        ]);
+        if (!active) return;
+        const usersList = Array.isArray(usersRes?.data) ? usersRes.data : null;
+        setStats({
+          kpi: null,
+          settings: settingsRes?.data || null,
+          activeUsersCount: usersList ? usersList.filter((u) => u.is_active).length : null,
+          activeKeysCount: Array.isArray(keysRes?.data) ? keysRes.data.length : null,
+          driverActiveCount: null,
+        });
+        return;
       }
 
-      const [kpiRes, settingsRes, usersRes, keysRes] = await Promise.all(requests);
+      const [kpiRes, settingsRes] = await Promise.all([
+        api.get('/analytics/kpi').catch(() => null),
+        api.get('/analytics/settings').catch(() => null),
+      ]);
       if (!active) return;
       setStats({
         kpi: kpiRes?.data || null,
         settings: settingsRes?.data || null,
-        usersCount: Array.isArray(usersRes?.data) ? usersRes.data.length : null,
-        activeKeysCount: Array.isArray(keysRes?.data) ? keysRes.data.length : null,
+        activeUsersCount: null,
+        activeKeysCount: null,
         driverActiveCount: null,
       });
     };
@@ -80,10 +90,11 @@ export default function HomePage() {
   const kpi = stats.kpi;
   const isDriver = user?.role === 'driver';
   const isAdmin = user?.role === 'admin';
+  const isDispatcher = user?.role === 'dispatcher';
 
   const cards = [];
 
-  if (!isDriver) {
+  if (isDispatcher) {
     cards.push(
       {
         to: '/dashboard',
@@ -165,8 +176,8 @@ export default function HomePage() {
         title: t('nav.adminUsers'),
         desc: t('home.adminUsersDesc'),
         badge:
-          stats.usersCount !== null
-            ? { text: t('home.usersCount', { count: stats.usersCount }), alert: false }
+          stats.activeUsersCount !== null
+            ? { text: t('home.activeCount', { count: stats.activeUsersCount }), alert: false }
             : null,
       },
       {
@@ -192,6 +203,13 @@ export default function HomePage() {
               alert: false,
             }
           : null,
+      },
+      {
+        to: '/profile',
+        icon: User,
+        title: t('nav.profile'),
+        desc: t('home.profileDesc'),
+        badge: null,
       }
     );
   }

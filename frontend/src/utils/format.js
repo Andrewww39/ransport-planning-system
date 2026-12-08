@@ -20,21 +20,11 @@ export function todayIso() {
   return `${y}-${m}-${d}`;
 }
 
-export async function fetchDrivers(userRole) {
+export async function fetchDrivers() {
   try {
     const res = await api.get('/vehicles/drivers');
     return Array.isArray(res.data) ? res.data : [];
   } catch {
-    if (userRole === 'admin') {
-      try {
-        const res = await api.get('/admin/users', {
-          params: { role: 'driver', is_active: true },
-        });
-        return Array.isArray(res.data) ? res.data : [];
-      } catch {
-        return [];
-      }
-    }
     return [];
   }
 }

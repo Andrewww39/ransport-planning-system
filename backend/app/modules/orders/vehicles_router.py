@@ -19,7 +19,7 @@ from app.modules.routing.models import Route
 router = APIRouter(
     prefix="/api/vehicles",
     tags=["Vehicles"],
-    dependencies=[Depends(require_role(UserRole.DISPATCHER, UserRole.ADMIN))],
+    dependencies=[Depends(require_role(UserRole.DISPATCHER))],
 )
 
 

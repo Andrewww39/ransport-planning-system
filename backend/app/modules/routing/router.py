@@ -34,7 +34,7 @@ from app.modules.routing.service import (
 router = APIRouter(
     prefix="/api/routing",
     tags=["Routing"],
-    dependencies=[Depends(require_role(UserRole.DISPATCHER, UserRole.ADMIN))],
+    dependencies=[Depends(require_role(UserRole.DISPATCHER))],
 )
 
 

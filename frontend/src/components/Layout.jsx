@@ -93,8 +93,12 @@ export default function Layout() {
     return () => document.removeEventListener('mousedown', handleOutside);
   }, []);
 
-  const primaryItems = user?.role === 'driver' ? DRIVER_ITEMS : DISPATCHER_ITEMS;
-  const adminItems = user?.role === 'admin' ? ADMIN_ITEMS : [];
+  const navItems =
+    user?.role === 'admin'
+      ? ADMIN_ITEMS
+      : user?.role === 'driver'
+      ? DRIVER_ITEMS
+      : DISPATCHER_ITEMS;
   const titleKey = location.pathname.startsWith('/routes/')
     ? 'routeDetail.title'
     : PAGE_TITLE_MAP[location.pathname] || 'app.title';
@@ -157,12 +161,7 @@ export default function Layout() {
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-          {primaryItems.map(renderNavLink)}
-          {adminItems.length > 0 && (
-            <div className="pt-3 mt-3 border-t border-[#1F2926] dark:border-[#1A2421] space-y-1">
-              {adminItems.map(renderNavLink)}
-            </div>
-          )}
+          {navItems.map(renderNavLink)}
         </nav>
 
         <div className="px-3 py-3 border-t border-[#1F2926] dark:border-[#1A2421] space-y-2.5">
