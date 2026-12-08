@@ -8,7 +8,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.database import engine, get_db
+from app.core.database import Base, engine, get_db
 from app.modules.analytics.router import router as analytics_router
 from app.modules.auth.admin_router import router as admin_router
 from app.modules.auth.router import router as auth_router
@@ -35,6 +35,15 @@ async def check_db(attempts: int = 5, delay: float = 1.0) -> None:
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     await check_db()
+    import app.modules.analytics.models  # noqa: F401
+    import app.modules.auth.models  # noqa: F401
+    import app.modules.communications.models  # noqa: F401
+    import app.modules.orders.models  # noqa: F401
+    import app.modules.routing.models  # noqa: F401
+    from app.seed import seed
+
+    Base.metadata.create_all(bind=engine)
+    seed()
     yield
 
 
