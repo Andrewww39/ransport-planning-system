@@ -25,7 +25,7 @@ export function NotificationProvider({ children }) {
       const res = await api.get('/notifications/');
       setNotifications(Array.isArray(res.data) ? res.data : []);
     } catch {
-      // keep existing notifications on transient load errors
+      return;
     } finally {
       setLoading(false);
     }
@@ -54,8 +54,10 @@ export function NotificationProvider({ children }) {
       if (!token || closedIntentionallyRef.current) {
         return;
       }
+      const wsEnv = (import.meta.env.VITE_WS_URL || '').trim().replace(/\/+$/, '');
       const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const url = `${proto}//${window.location.host}/ws/notifications?token=${encodeURIComponent(token)}`;
+      const wsBase = wsEnv || `${proto}//${window.location.host}/ws`;
+      const url = `${wsBase}/notifications?token=${encodeURIComponent(token)}`;
       const ws = new WebSocket(url);
       wsRef.current = ws;
 
@@ -83,7 +85,7 @@ export function NotificationProvider({ children }) {
           });
           setLatestEvent(data);
         } catch {
-          // ignore malformed frames
+          return;
         }
       };
 
@@ -117,7 +119,7 @@ export function NotificationProvider({ children }) {
       const res = await api.patch(`/notifications/${id}/read`);
       setNotifications((prev) => prev.map((n) => (n.id === id ? res.data : n)));
     } catch {
-      // ignore transient error
+      return;
     }
   }, []);
 
@@ -126,7 +128,7 @@ export function NotificationProvider({ children }) {
       await api.post('/notifications/read-all');
       setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
     } catch {
-      // ignore transient error
+      return;
     }
   }, []);
 

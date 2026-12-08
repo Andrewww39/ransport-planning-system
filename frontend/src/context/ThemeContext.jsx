@@ -18,7 +18,7 @@ export function ThemeProvider({ children }) {
     try {
       localStorage.setItem(STORAGE_KEY, theme);
     } catch {
-      // ignore storage errors
+      return;
     }
   }, [theme]);
 

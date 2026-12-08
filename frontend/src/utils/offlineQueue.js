@@ -27,7 +27,7 @@ export function saveQueue(userId, events) {
   try {
     localStorage.setItem(queueKey(userId), JSON.stringify(events));
   } catch {
-    // ignore storage quota errors
+    return;
   }
 }
 
@@ -35,7 +35,7 @@ export function clearQueue(userId) {
   try {
     localStorage.removeItem(queueKey(userId));
   } catch {
-    // ignore storage errors
+    return;
   }
 }
 
@@ -80,7 +80,7 @@ export function saveCachedRoutes(userId, routes) {
   try {
     localStorage.setItem(routesCacheKey(userId), JSON.stringify(routes));
   } catch {
-    // ignore storage quota errors
+    return;
   }
 }
 

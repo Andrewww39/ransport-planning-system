@@ -96,7 +96,7 @@ export default function OrdersPage() {
       });
       setCategories(Array.from(catSet));
     } catch {
-      // ignore metadata failure
+      return;
     }
   }, []);
 

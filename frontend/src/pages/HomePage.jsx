@@ -44,7 +44,7 @@ export default function HomePage() {
           ).length;
           if (active) setStats((s) => ({ ...s, driverActiveCount: count }));
         } catch {
-          // keep hub accessible even if offline
+          return;
         }
         return;
       }

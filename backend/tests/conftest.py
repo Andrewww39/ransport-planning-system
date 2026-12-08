@@ -11,14 +11,9 @@ from app.core import maps
 from app.core.config import settings
 from app.core.database import Base, get_db
 from app.main import app
-from app.modules.analytics import models as analytics_models  # noqa: F401
 from app.modules.analytics.models import SystemSettings
-from app.modules.auth import models as auth_models  # noqa: F401
 from app.modules.auth.models import User, UserRole
 from app.modules.auth.security import create_access_token, hash_password
-from app.modules.communications import models as comm_models  # noqa: F401
-from app.modules.orders import models as orders_models  # noqa: F401
-from app.modules.routing import models as routing_models  # noqa: F401
 
 TEST_DB_NAME = "logiflow_test"
 

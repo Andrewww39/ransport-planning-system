@@ -13,7 +13,6 @@ from app.modules.orders.models import (
     Vehicle,
     VehicleStatus,
 )
-from app.modules.routing import models as routing_models  # noqa: F401
 from app.seed_archive import seed_archive
 
 
@@ -26,6 +25,7 @@ def seed() -> None:
     try:
         if db.scalar(select(User.id).limit(1)) is not None:
             print("Database already seeded, skipping.")
+            seed_archive(db)
             return
 
         admin = User(
