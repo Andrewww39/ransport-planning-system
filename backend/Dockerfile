@@ -5,15 +5,22 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN groupadd --system appuser && useradd --system --gid appuser --create-home appuser
 
-COPY alembic.ini .
-COPY pytest.ini .
-COPY alembic ./alembic
-COPY app ./app
-COPY tests ./tests
+COPY requirements.lock .
+RUN pip install --no-cache-dir --only-binary :all: --require-hashes -r requirements.lock
+
+COPY --chown=appuser:appuser alembic.ini .
+COPY --chown=appuser:appuser pytest.ini .
+COPY --chown=appuser:appuser alembic ./alembic
+COPY --chown=appuser:appuser app ./app
+COPY --chown=appuser:appuser tests ./tests
+COPY --chown=appuser:appuser start.sh ./start.sh
+
+RUN sed -i 's/\r$//' /app/start.sh && chmod +x /app/start.sh && chown appuser:appuser /app
+
+USER appuser
 
 EXPOSE 8000
 
-CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}
+CMD ["/app/start.sh"]

@@ -10,10 +10,13 @@ class ConnectionManager:
         self._user_sockets: dict[int, set[WebSocket]] = {}
         self._socket_meta: dict[WebSocket, tuple[int, str]] = {}
 
-    async def connect(self, websocket: WebSocket, user_id: int, role: str) -> None:
-        await websocket.accept()
+    def register(self, websocket: WebSocket, user_id: int, role: str) -> None:
         self._user_sockets.setdefault(user_id, set()).add(websocket)
         self._socket_meta[websocket] = (user_id, role)
+
+    async def connect(self, websocket: WebSocket, user_id: int, role: str) -> None:
+        await websocket.accept()
+        self.register(websocket, user_id, role)
 
     def disconnect(self, websocket: WebSocket) -> None:
         meta = self._socket_meta.pop(websocket, None)

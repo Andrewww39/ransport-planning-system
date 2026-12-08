@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import api, { getToken } from '../api/client';
+import api, { getToken, stripTrailingSlashes } from '../api/client';
 import { useAuth } from './AuthContext';
 
 const NotificationContext = createContext(null);
@@ -54,14 +54,15 @@ export function NotificationProvider({ children }) {
       if (!token || closedIntentionallyRef.current) {
         return;
       }
-      const wsEnv = (import.meta.env.VITE_WS_URL || '').trim().replace(/\/+$/, '');
+      const wsEnv = stripTrailingSlashes((import.meta.env.VITE_WS_URL || '').trim());
       const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const wsBase = wsEnv || `${proto}//${window.location.host}/ws`;
-      const url = `${wsBase}/notifications?token=${encodeURIComponent(token)}`;
-      const ws = new WebSocket(url);
+      const wsUrl = `${wsBase}/notifications`;
+      const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
 
       ws.onopen = () => {
+        ws.send(JSON.stringify({ type: 'auth', token }));
         retryDelayRef.current = 3000;
         clearInterval(pingTimerRef.current);
         pingTimerRef.current = setInterval(() => {
@@ -115,9 +116,13 @@ export function NotificationProvider({ children }) {
   }, [user, loadNotifications]);
 
   const markAsRead = useCallback(async (id) => {
+    const numericId = Number(id);
+    if (!Number.isInteger(numericId) || numericId <= 0) {
+      return;
+    }
     try {
-      const res = await api.patch(`/notifications/${id}/read`);
-      setNotifications((prev) => prev.map((n) => (n.id === id ? res.data : n)));
+      const res = await api.patch(`/notifications/${numericId}/read`);
+      setNotifications((prev) => prev.map((n) => (n.id === numericId ? res.data : n)));
     } catch {
       return;
     }

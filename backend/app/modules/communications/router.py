@@ -1,3 +1,4 @@
+import asyncio
 import json
 
 import jwt
@@ -40,14 +41,34 @@ def _authenticate_ws_token(token: str | None) -> tuple[int, str] | None:
 
 @ws_router.websocket("/ws/notifications")
 async def notifications_ws(websocket: WebSocket, token: str | None = Query(default=None)):
-    auth = _authenticate_ws_token(token)
-    if auth is None:
+    if token:
+        auth = _authenticate_ws_token(token)
+        if auth is None:
+            await websocket.accept()
+            await websocket.close(code=1008)
+            return
+        user_id, role = auth
+        await manager.connect(websocket, user_id, role)
+    else:
         await websocket.accept()
-        await websocket.close(code=1008)
-        return
+        try:
+            raw_auth = await asyncio.wait_for(websocket.receive_text(), timeout=10.0)
+            parsed_auth = json.loads(raw_auth)
+        except (asyncio.TimeoutError, WebSocketDisconnect, json.JSONDecodeError):
+            await websocket.close(code=1008)
+            return
+        auth_token = (
+            parsed_auth.get("token")
+            if isinstance(parsed_auth, dict) and parsed_auth.get("type") == "auth"
+            else None
+        )
+        auth = _authenticate_ws_token(auth_token if isinstance(auth_token, str) else None)
+        if auth is None:
+            await websocket.close(code=1008)
+            return
+        user_id, role = auth
+        manager.register(websocket, user_id, role)
 
-    user_id, role = auth
-    await manager.connect(websocket, user_id, role)
     try:
         while True:
             raw = await websocket.receive_text()

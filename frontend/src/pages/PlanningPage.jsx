@@ -422,9 +422,12 @@ export default function PlanningPage() {
               availableVehicles.map((v) => (
                 <label
                   key={v.id}
+                  htmlFor={`planning-vehicle-${v.id}`}
+                  aria-label={`${v.plate_number} - ${v.model_name}`}
                   className="px-4 py-2.5 flex items-center gap-3 text-sm hover:bg-[#F4F7F6] dark:hover:bg-[#192320] cursor-pointer"
                 >
                   <input
+                    id={`planning-vehicle-${v.id}`}
                     type="checkbox"
                     checked={selectedVehicleIds.includes(v.id)}
                     onChange={() => toggleVehicle(v.id)}
@@ -433,7 +436,7 @@ export default function PlanningPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium text-[#0F1412] dark:text-[#F1F5F3]">
-                        {v.plate_number} — {v.model_name}
+                        {v.plate_number} - {v.model_name}
                       </span>
                       <span className="text-xs text-[#52605B] dark:text-[#94A39E] shrink-0">
                         {v.is_external ? t('vehicles.externalType') : t('vehicles.ownType')}

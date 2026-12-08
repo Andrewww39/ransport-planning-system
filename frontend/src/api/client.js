@@ -7,7 +7,15 @@ export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (token) => localStorage.setItem(TOKEN_KEY, token);
 export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
 
-const baseURL = (import.meta.env.VITE_API_URL || '/api').trim().replace(/\/+$/, '');
+export function stripTrailingSlashes(value) {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 47) {
+    end -= 1;
+  }
+  return value.slice(0, end);
+}
+
+const baseURL = stripTrailingSlashes((import.meta.env.VITE_API_URL || '/api').trim());
 
 const api = axios.create({
   baseURL,

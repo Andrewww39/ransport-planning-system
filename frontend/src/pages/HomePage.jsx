@@ -81,7 +81,7 @@ export default function HomePage() {
       });
     };
 
-    loadCounters();
+    void loadCounters();
     return () => {
       active = false;
     };

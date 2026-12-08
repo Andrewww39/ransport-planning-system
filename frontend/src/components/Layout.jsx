@@ -131,8 +131,10 @@ export default function Layout() {
   return (
     <div className="min-h-screen bg-[#E8ECEB] dark:bg-[#0B0F0E] text-[#0F1412] dark:text-[#F1F5F3]">
       {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-[#0D1110]/50 dark:bg-black/70 lg:hidden"
+        <button
+          type="button"
+          aria-label={t('app.close')}
+          className="fixed inset-0 z-30 w-full h-full border-0 bg-[#0D1110]/50 dark:bg-black/70 lg:hidden cursor-default"
           onClick={() => setSidebarOpen(false)}
         />
       )}
