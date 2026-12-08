@@ -10,14 +10,14 @@ RUN groupadd --system appuser && useradd --system --gid appuser --create-home ap
 COPY requirements.lock .
 RUN pip install --no-cache-dir --only-binary :all: --require-hashes -r requirements.lock
 
-COPY --chown=appuser:appuser alembic.ini .
-COPY --chown=appuser:appuser pytest.ini .
-COPY --chown=appuser:appuser alembic ./alembic
-COPY --chown=appuser:appuser app ./app
-COPY --chown=appuser:appuser tests ./tests
-COPY --chown=appuser:appuser start.sh ./start.sh
+COPY alembic.ini .
+COPY pytest.ini .
+COPY alembic ./alembic
+COPY app ./app
+COPY tests ./tests
+COPY start.sh ./start.sh
 
-RUN sed -i 's/\r$//' /app/start.sh && chmod +x /app/start.sh && chown appuser:appuser /app
+RUN sed -i 's/\r$//' /app/start.sh && chmod 755 /app/start.sh
 
 USER appuser
 
