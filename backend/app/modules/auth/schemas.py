@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
+from app.core.validators import validate_meaningful_text
 from app.modules.auth.models import UserRole
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+$")
@@ -74,10 +75,14 @@ class RegisterRequest(BaseModel):
     @field_validator("full_name")
     @classmethod
     def strip_name(cls, v: str) -> str:
-        name = v.strip()
-        if len(name) < 2:
-            raise ValueError("Full name must be at least 2 characters")
-        return name
+        return validate_meaningful_text(
+            v,
+            min_len=2,
+            max_len=255,
+            min_letters=2,
+            label_uk="Повне ім'я",
+            short_error="Full name must be at least 2 characters",
+        )
 
     @field_validator("password")
     @classmethod
@@ -124,10 +129,14 @@ class ProfileUpdateRequest(BaseModel):
     def strip_name(cls, v: str | None) -> str | None:
         if v is None:
             return None
-        name = v.strip()
-        if len(name) < 2:
-            raise ValueError("Full name must be at least 2 characters")
-        return name
+        return validate_meaningful_text(
+            v,
+            min_len=2,
+            max_len=255,
+            min_letters=2,
+            label_uk="Повне ім'я",
+            short_error="Full name must be at least 2 characters",
+        )
 
     @field_validator("new_password")
     @classmethod
@@ -180,10 +189,14 @@ class AdminUserUpdateRequest(BaseModel):
     def strip_name(cls, v: str | None) -> str | None:
         if v is None:
             return None
-        name = v.strip()
-        if len(name) < 2:
-            raise ValueError("Full name must be at least 2 characters")
-        return name
+        return validate_meaningful_text(
+            v,
+            min_len=2,
+            max_len=255,
+            min_letters=2,
+            label_uk="Повне ім'я",
+            short_error="Full name must be at least 2 characters",
+        )
 
     @field_validator("email")
     @classmethod

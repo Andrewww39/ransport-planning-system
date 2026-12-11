@@ -17,6 +17,11 @@ import api, { extractApiError } from '../api/client';
 import SortableTh from '../components/SortableTh';
 import { useAuth } from '../context/AuthContext';
 import { fetchDrivers, formatMoney } from '../utils/format';
+import {
+  normalizeSpaces,
+  validatePlateNumber,
+  validateVehicleModel,
+} from '../utils/validation';
 
 const VEHICLE_STATUSES = ['available', 'in_transit', 'maintenance'];
 
@@ -53,6 +58,7 @@ export default function VehiclesPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState(null);
   const [formData, setFormData] = useState(EMPTY_FORM);
+  const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
 
   const [importOpen, setImportOpen] = useState(false);
@@ -122,6 +128,7 @@ export default function VehiclesPage() {
   const openCreateModal = () => {
     setEditingVehicle(null);
     setFormData(EMPTY_FORM);
+    setFormError('');
     setFormOpen(true);
   };
 
@@ -138,17 +145,33 @@ export default function VehiclesPage() {
       is_external: Boolean(v.is_external),
       driver_id: v.driver_id ? String(v.driver_id) : '',
     });
+    setFormError('');
     setFormOpen(true);
   };
 
   const handleSave = async (e) => {
     e.preventDefault();
     setError('');
+    setFormError('');
+
+    const plateNumber = normalizeSpaces(formData.plate_number);
+    const modelName = normalizeSpaces(formData.model_name);
+    const plateErr = validatePlateNumber(plateNumber);
+    if (plateErr) {
+      setFormError(plateErr);
+      return;
+    }
+    const modelErr = validateVehicleModel(modelName);
+    if (modelErr) {
+      setFormError(modelErr);
+      return;
+    }
+
     setSaving(true);
     try {
       const payload = {
-        plate_number: formData.plate_number.trim(),
-        model_name: formData.model_name.trim(),
+        plate_number: plateNumber,
+        model_name: modelName,
         max_weight_kg: Number(formData.max_weight_kg),
         max_volume_m3: Number(formData.max_volume_m3),
         fuel_consumption_l_100km: Number(formData.fuel_consumption_l_100km),
@@ -166,7 +189,7 @@ export default function VehiclesPage() {
       }
       setFormOpen(false);
     } catch (err) {
-      setError(extractApiError(err, t));
+      setFormError(extractApiError(err, t));
     } finally {
       setSaving(false);
     }
@@ -459,6 +482,13 @@ export default function VehiclesPage() {
             </div>
 
             <form onSubmit={handleSave} className="space-y-3.5">
+              {formError && (
+                <div className="flex items-start gap-2 rounded-md border border-[#FECACA] dark:border-[#EF4444]/40 bg-[#FEF2F2] dark:bg-[#EF4444]/10 px-3 py-2.5 text-sm text-[#DC2626] dark:text-[#EF4444]">
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                  <span>{formError}</span>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] mb-1">
@@ -467,11 +497,14 @@ export default function VehiclesPage() {
                   <input
                     type="text"
                     required
-                    minLength={2}
+                    minLength={4}
+                    maxLength={32}
+                    placeholder="АА 1234 ВВ"
                     value={formData.plate_number}
-                    onChange={(e) =>
-                      setFormData((p) => ({ ...p, plate_number: e.target.value }))
-                    }
+                    onChange={(e) => {
+                      setFormError('');
+                      setFormData((p) => ({ ...p, plate_number: e.target.value }));
+                    }}
                     className="w-full rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
                   />
                 </div>
@@ -482,9 +515,14 @@ export default function VehiclesPage() {
                   <input
                     type="text"
                     required
-                    minLength={2}
+                    minLength={3}
+                    maxLength={100}
+                    placeholder="Mercedes-Benz Sprinter 316"
                     value={formData.model_name}
-                    onChange={(e) => setFormData((p) => ({ ...p, model_name: e.target.value }))}
+                    onChange={(e) => {
+                      setFormError('');
+                      setFormData((p) => ({ ...p, model_name: e.target.value }));
+                    }}
                     className="w-full rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
                   />
                 </div>

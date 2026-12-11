@@ -3,6 +3,7 @@ from enum import Enum
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from app.core.validators import validate_plate_number, validate_vehicle_model
 from app.modules.analytics.schemas import RouteFinancials
 from app.modules.routing.models import RouteStatus, StopStatus
 
@@ -91,20 +92,22 @@ class RouteApproveRequest(BaseModel):
 
 
 class ExternalVehicleInput(BaseModel):
-    plate_number: str = Field(min_length=2, max_length=32)
-    model_name: str = Field(min_length=2, max_length=120)
+    plate_number: str = Field(min_length=4, max_length=32)
+    model_name: str = Field(min_length=3, max_length=100)
     max_weight_kg: float = Field(gt=0)
     max_volume_m3: float = Field(gt=0)
     fuel_consumption_l_100km: float = Field(gt=0)
     cost_per_km: float = Field(ge=0)
 
-    @field_validator("plate_number", "model_name")
+    @field_validator("plate_number")
     @classmethod
-    def clean_text(cls, v: str) -> str:
-        cleaned = v.strip()
-        if not cleaned:
-            raise ValueError("Field cannot be empty")
-        return cleaned
+    def clean_plate(cls, v: str) -> str:
+        return validate_plate_number(v)
+
+    @field_validator("model_name")
+    @classmethod
+    def clean_model(cls, v: str) -> str:
+        return validate_vehicle_model(v)
 
 
 class AssignExternalRequest(BaseModel):

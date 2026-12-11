@@ -2,11 +2,17 @@ from datetime import datetime, time
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
 
+from app.core.validators import (
+    normalize_spaces,
+    validate_meaningful_text,
+    validate_plate_number,
+    validate_vehicle_model,
+)
 from app.modules.orders.models import OrderStatus, VehicleStatus
 
 
 def _strip_required(value: str, label: str) -> str:
-    text = value.strip()
+    text = normalize_spaces(value)
     if not text:
         raise ValueError(f"{label} cannot be empty")
     return text
@@ -29,12 +35,16 @@ class OrderCreate(BaseModel):
     @field_validator("customer_name")
     @classmethod
     def clean_customer(cls, v: str) -> str:
-        return _strip_required(v, "customer_name")
+        return validate_meaningful_text(
+            v, min_len=2, max_len=255, min_letters=2, label_uk="Клієнт"
+        )
 
     @field_validator("address")
     @classmethod
     def clean_address(cls, v: str) -> str:
-        return _strip_required(v, "address")
+        return validate_meaningful_text(
+            v, min_len=5, max_len=500, min_letters=3, label_uk="Адреса доставки"
+        )
 
     @field_validator("cargo_category")
     @classmethod
@@ -68,12 +78,24 @@ class OrderUpdate(BaseModel):
     @field_validator("customer_name")
     @classmethod
     def clean_customer(cls, v: str | None) -> str | None:
-        return _strip_required(v, "customer_name") if v is not None else None
+        return (
+            validate_meaningful_text(
+                v, min_len=2, max_len=255, min_letters=2, label_uk="Клієнт"
+            )
+            if v is not None
+            else None
+        )
 
     @field_validator("address")
     @classmethod
     def clean_address(cls, v: str | None) -> str | None:
-        return _strip_required(v, "address") if v is not None else None
+        return (
+            validate_meaningful_text(
+                v, min_len=5, max_len=500, min_letters=3, label_uk="Адреса доставки"
+            )
+            if v is not None
+            else None
+        )
 
     @field_validator("cargo_category")
     @classmethod
@@ -136,8 +158,8 @@ class ImportResult(BaseModel):
 
 
 class VehicleCreate(BaseModel):
-    plate_number: str = Field(min_length=2, max_length=32)
-    model_name: str = Field(min_length=2, max_length=120)
+    plate_number: str = Field(min_length=4, max_length=32)
+    model_name: str = Field(min_length=3, max_length=100)
     max_weight_kg: float = Field(gt=0)
     max_volume_m3: float = Field(gt=0)
     fuel_consumption_l_100km: float = Field(gt=0)
@@ -149,17 +171,17 @@ class VehicleCreate(BaseModel):
     @field_validator("plate_number")
     @classmethod
     def clean_plate(cls, v: str) -> str:
-        return _strip_required(v, "plate_number")
+        return validate_plate_number(v)
 
     @field_validator("model_name")
     @classmethod
     def clean_model(cls, v: str) -> str:
-        return _strip_required(v, "model_name")
+        return validate_vehicle_model(v)
 
 
 class VehicleUpdate(BaseModel):
-    plate_number: str | None = Field(default=None, min_length=2, max_length=32)
-    model_name: str | None = Field(default=None, min_length=2, max_length=120)
+    plate_number: str | None = Field(default=None, min_length=4, max_length=32)
+    model_name: str | None = Field(default=None, min_length=3, max_length=100)
     max_weight_kg: float | None = Field(default=None, gt=0)
     max_volume_m3: float | None = Field(default=None, gt=0)
     fuel_consumption_l_100km: float | None = Field(default=None, gt=0)
@@ -171,12 +193,12 @@ class VehicleUpdate(BaseModel):
     @field_validator("plate_number")
     @classmethod
     def clean_plate(cls, v: str | None) -> str | None:
-        return _strip_required(v, "plate_number") if v is not None else None
+        return validate_plate_number(v) if v is not None else None
 
     @field_validator("model_name")
     @classmethod
     def clean_model(cls, v: str | None) -> str | None:
-        return _strip_required(v, "model_name") if v is not None else None
+        return validate_vehicle_model(v) if v is not None else None
 
 
 class VehicleOut(BaseModel):

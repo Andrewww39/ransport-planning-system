@@ -15,6 +15,11 @@ import {
 import api, { extractApiError } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { fetchDrivers, formatMoney, todayIso } from '../utils/format';
+import {
+  normalizeSpaces,
+  validatePlateNumber,
+  validateVehicleModel,
+} from '../utils/validation';
 
 const EMPTY_EXT_VEHICLE = {
   plate_number: '',
@@ -75,6 +80,7 @@ export default function PlanningPage() {
   const [externalVehicleId, setExternalVehicleId] = useState('');
   const [externalDriverId, setExternalDriverId] = useState('');
   const [newExternalVehicle, setNewExternalVehicle] = useState(EMPTY_EXT_VEHICLE);
+  const [externalFormError, setExternalFormError] = useState('');
   const [assigningExternal, setAssigningExternal] = useState(false);
 
   const loadInputs = useCallback(async () => {
@@ -187,12 +193,30 @@ export default function PlanningPage() {
     setExternalVehicleId(hasExisting ? String(availableExternalVehicles[0].id) : '');
     setExternalDriverId('');
     setNewExternalVehicle(EMPTY_EXT_VEHICLE);
+    setExternalFormError('');
     setExternalModalOpen(true);
   };
 
   const handleAssignExternal = async (e) => {
     e.preventDefault();
     setError('');
+    setExternalFormError('');
+
+    if (externalMode === 'new') {
+      const plateNumber = normalizeSpaces(newExternalVehicle.plate_number);
+      const modelName = normalizeSpaces(newExternalVehicle.model_name);
+      const plateErr = validatePlateNumber(plateNumber);
+      if (plateErr) {
+        setExternalFormError(plateErr);
+        return;
+      }
+      const modelErr = validateVehicleModel(modelName);
+      if (modelErr) {
+        setExternalFormError(modelErr);
+        return;
+      }
+    }
+
     setAssigningExternal(true);
     try {
       const payload = {
@@ -204,8 +228,8 @@ export default function PlanningPage() {
         payload.vehicle_id = Number(externalVehicleId);
       } else {
         payload.vehicle = {
-          plate_number: newExternalVehicle.plate_number.trim(),
-          model_name: newExternalVehicle.model_name.trim(),
+          plate_number: normalizeSpaces(newExternalVehicle.plate_number),
+          model_name: normalizeSpaces(newExternalVehicle.model_name),
           max_weight_kg: Number(newExternalVehicle.max_weight_kg),
           max_volume_m3: Number(newExternalVehicle.max_volume_m3),
           fuel_consumption_l_100km: Number(newExternalVehicle.fuel_consumption_l_100km),
@@ -218,7 +242,7 @@ export default function PlanningPage() {
       setExternalModalOpen(false);
       await loadInputs();
     } catch (err) {
-      setError(extractApiError(err, t));
+      setExternalFormError(extractApiError(err, t));
     } finally {
       setAssigningExternal(false);
     }
@@ -701,6 +725,13 @@ export default function PlanningPage() {
             </div>
 
             <form onSubmit={handleAssignExternal} className="space-y-3.5">
+              {externalFormError && (
+                <div className="flex items-start gap-2 rounded-md border border-[#FECACA] dark:border-[#EF4444]/40 bg-[#FEF2F2] dark:bg-[#EF4444]/10 px-3 py-2.5 text-sm text-[#DC2626] dark:text-[#EF4444]">
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                  <span>{externalFormError}</span>
+                </div>
+              )}
+
               {externalMode === 'existing' ? (
                 <div>
                   <label className="block text-sm font-medium text-[#0F1412] dark:text-[#F1F5F3] mb-1">
@@ -735,11 +766,14 @@ export default function PlanningPage() {
                       <input
                         type="text"
                         required
-                        minLength={2}
+                        minLength={4}
+                        maxLength={32}
+                        placeholder="АА 1234 ВВ"
                         value={newExternalVehicle.plate_number}
-                        onChange={(e) =>
-                          setNewExternalVehicle((p) => ({ ...p, plate_number: e.target.value }))
-                        }
+                        onChange={(e) => {
+                          setExternalFormError('');
+                          setNewExternalVehicle((p) => ({ ...p, plate_number: e.target.value }));
+                        }}
                         className="w-full rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
                       />
                     </div>
@@ -750,11 +784,14 @@ export default function PlanningPage() {
                       <input
                         type="text"
                         required
-                        minLength={2}
+                        minLength={3}
+                        maxLength={100}
+                        placeholder="Volvo FL 250"
                         value={newExternalVehicle.model_name}
-                        onChange={(e) =>
-                          setNewExternalVehicle((p) => ({ ...p, model_name: e.target.value }))
-                        }
+                        onChange={(e) => {
+                          setExternalFormError('');
+                          setNewExternalVehicle((p) => ({ ...p, model_name: e.target.value }));
+                        }}
                         className="w-full rounded-md border border-[#CBD5D0] dark:border-[#2A3833] bg-white dark:bg-[#0E1412] px-3 py-2 text-sm text-[#0F1412] dark:text-[#F1F5F3] focus:border-[#065F46] dark:focus:border-[#10B981] focus:outline-none"
                       />
                     </div>
